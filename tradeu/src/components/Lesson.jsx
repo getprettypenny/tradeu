@@ -6,6 +6,7 @@ import WireQuestion from './WireQuestion'
 import Outlet from './scenes/Outlet'
 import { playBonus, playFound, playSceneClear, playTimeout } from '../lib/sound'
 import { loadRoomsSeen, recordRoomSeen } from '../lib/progress'
+import BoltCelebration from './BoltCelebration'
 
 const ROUND_SECONDS = 25
 const COMBO_SIZE = 10
@@ -20,7 +21,8 @@ const SHOW_ME_AFTER_MS = 15000
 
 function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center text-center px-8 py-10 gap-2">
+    <div className="relative flex-1 flex flex-col items-center justify-center text-center px-8 py-10 gap-2 overflow-hidden">
+      <BoltCelebration />
       <div className="pop-in text-5xl">🎉</div>
       <h2 className="text-xl font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
         Lesson complete!
@@ -41,7 +43,7 @@ function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit 
         type="button"
         onClick={onExit}
         className="mt-4 w-full rounded-xl py-3 text-sm font-semibold"
-        style={{ background: 'var(--ink)', color: '#fff' }}
+        style={{ background: 'var(--yellow)', color: '#090b0e' }}
       >
         Continue
       </button>
@@ -92,8 +94,8 @@ export default function Lesson({
   // (Start tapped, each room/question cleared, a timeout hit) without
   // Lesson itself knowing anything about Pixel or ad funnels.
   onStart,
-  onItemStart,
   onItemComplete,
+  onItemStart,
   onTimeout,
   onMissTap,
   // Inside-the-room signals, so a stalled room can be told apart:
@@ -385,7 +387,7 @@ export default function Lesson({
               setStarted(true)
             }}
             className="mt-2 w-full rounded-xl py-3 text-sm font-semibold"
-            style={{ background: 'var(--ink)', color: '#fff' }}
+            style={{ background: 'var(--yellow)', color: '#090b0e' }}
           >
             Start
           </button>
@@ -422,7 +424,7 @@ export default function Lesson({
             type="button"
             onClick={handleTryAgain}
             className="mt-2 w-full rounded-xl py-3 text-sm font-semibold"
-            style={{ background: 'var(--ink)', color: '#fff' }}
+            style={{ background: 'var(--yellow)', color: '#090b0e' }}
           >
             Try Again
           </button>
@@ -447,6 +449,7 @@ export default function Lesson({
               {question.narrative}
             </p>
 
+
             {isQuiz ? (
               question.interaction === 'wires' ? (
                 <WireQuestion question={question} selectedOptionId={selectedOptionId} onSelect={handleSelect} />
@@ -458,6 +461,19 @@ export default function Lesson({
               )
             ) : (
               <>
+                {/* The room's goal and progress, always visible: funnel
+                    data showed most players never finished Room 1. */}
+                <div
+                  className="flex items-center justify-between mb-3 px-3 py-2 text-xs font-semibold"
+                  style={{ background: 'var(--surface-2)', color: 'var(--ink-2)', border: '1px solid var(--border)' }}
+                >
+                  <span>
+                    Find {totalViolations} {totalViolations === 1 ? 'violation' : 'violations'}
+                  </span>
+                  <span className="tabular-nums" style={{ color: allFound ? 'var(--green)' : 'var(--yellow)' }}>
+                    {foundViolations}/{totalViolations} found
+                  </span>
+                </div>
                 <Scene
                   onTap={handleTap}
                   foundIds={foundIds}
@@ -493,8 +509,8 @@ export default function Lesson({
               onClick={handleContinue}
               className="w-full rounded-xl py-3 text-sm font-semibold transition-colors"
               style={{
-                background: canContinue ? 'var(--ink)' : 'var(--border)',
-                color: canContinue ? '#fff' : 'var(--ink-3)',
+                background: canContinue ? 'var(--yellow)' : 'var(--border)',
+                color: canContinue ? '#090b0e' : 'var(--ink-3)',
                 cursor: canContinue ? 'pointer' : 'not-allowed',
               }}
             >

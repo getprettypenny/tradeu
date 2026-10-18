@@ -12,6 +12,8 @@ import {
   saveCompletedLessonIds,
   loadBolts,
   saveBolts,
+  loadXp,
+  saveXp,
   loadLeadCaptured,
   saveLeadCaptured,
   loadStreak,
@@ -36,6 +38,7 @@ export default function GamePage() {
   const [selectedLessonId, setSelectedLessonId] = useState(null)
   const [completedLessonIds, setCompletedLessonIds] = useState(() => loadCompletedLessonIds())
   const [bolts, setBolts] = useState(() => loadBolts())
+  const [xp, setXp] = useState(() => loadXp())
   const [boltPulse, setBoltPulse] = useState(0)
   const [signupSubmitted, setSignupSubmitted] = useState(() => loadLeadCaptured())
 
@@ -80,11 +83,14 @@ export default function GamePage() {
   }
 
   function handleComplete(lessonId) {
-    setCompletedLessonIds((prev) => {
-      if (prev.includes(lessonId)) return prev
-      const next = [...prev, lessonId]
-      saveCompletedLessonIds(next)
-      return next
+    if (completedLessonIds.includes(lessonId)) return
+    const next = [...completedLessonIds, lessonId]
+    setCompletedLessonIds(next)
+    saveCompletedLessonIds(next)
+    setXp((current) => {
+      const nextXp = current + 50
+      saveXp(nextXp)
+      return nextXp
     })
     setStreakDays(recordPlaySession())
   }
@@ -118,6 +124,10 @@ export default function GamePage() {
     setSignupSubmitted(true)
     setIntroStep('done')
   }
+  function handleIntroCaptureSkipped() {
+    trackCustom('IntroCaptureSkipped')
+    setIntroStep('done')
+  }
 
   // Funnel-step Pixel events for the ad-linked intro flow only -- this
   // is the one path real ad traffic actually walks, so these are the
@@ -132,8 +142,9 @@ export default function GamePage() {
   //   IntroRoomNFindK       Kth violation found ({total, revealed})
   //   IntroRoomNComplete    tapped Continue out of the room
   //
-  // then IntroCaptureShown -> IntroCaptureSubmitted (plus Meta's
-  // standard Lead, fired by the capture sheet itself). Names match the
+  // then IntroCaptureShown -> IntroCaptureSubmitted or
+  // IntroCaptureSkipped (plus Meta's standard Lead, fired by the capture
+  // sheet itself). Names match the
   // ones the previous live build sent, so Events Manager history lines up.
   //
   // IntroStartTimed vs IntroStartUntimed also tells us whether people
@@ -168,6 +179,9 @@ export default function GamePage() {
   function handleIntroMissTap(index) {
     trackCustom('IntroMissTap', { room: index + 1 })
   }
+  // The ask comes after the whole intro, not mid-game: the previous live
+  // build popped it after Room 1, interrupting players in the room where
+  // most of them were already dropping off.
   function handleIntroCaptureShown() {
     trackCustom('IntroCaptureShown')
     setIntroStep('capture')
@@ -223,6 +237,7 @@ export default function GamePage() {
         <CaptureSheet
           visible={introStep === 'capture'}
           onSubmitted={handleIntroLeadSubmitted}
+          onSkip={handleIntroCaptureSkipped}
           bolts={bolts}
           streakDays={streakDays}
           nextLessons={lessons.slice(1)}
@@ -251,6 +266,7 @@ export default function GamePage() {
         lessons={lessonsWithStatus}
         onSelect={handleSelect}
         bolts={bolts}
+        xp={xp}
         footer={
           allLessonsComplete ? (
             signupSubmitted ? (

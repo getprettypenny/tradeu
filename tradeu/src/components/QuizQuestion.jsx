@@ -16,7 +16,7 @@ export default function QuizQuestion({ question, selectedOptionId, onSelect }) {
           const isSelected = option.id === selectedOptionId
           const isRightAnswer = option.id === question.correctOptionId
 
-          let optionStyle = { background: '#FFFFFF', borderColor: 'var(--border)', color: 'var(--ink)' }
+           let optionStyle = { background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--ink)' }
           if (answered && isRightAnswer) {
             optionStyle = { background: '#EAF7EE', borderColor: 'var(--green)', color: 'var(--green)' }
           } else if (answered && isSelected && !isRightAnswer) {

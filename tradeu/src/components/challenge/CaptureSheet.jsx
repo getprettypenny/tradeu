@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { submitLead } from '../../lib/formspree'
 import { trackLead } from '../../lib/pixel'
+import { isSyncAvailable, sendMagicLink } from '../../lib/supabase'
 
 const TRADE_OPTIONS = [
   { value: 'electrical', label: '⚡ Electrical' },
@@ -17,7 +18,7 @@ const JOURNEY_OPTIONS = [
 ]
 
 const inputStyle = {
-  background: '#FFFFFF',
+  background: 'var(--surface-2)',
   border: '1px solid var(--border)',
   color: 'var(--ink)',
 }
@@ -35,12 +36,12 @@ function StatsRecap({ bolts, streakDays, nextLessons }) {
   return (
     <>
       <div className="flex items-center gap-3 mb-1">
-        <div className="flex items-center gap-1 text-lg font-bold" style={{ color: '#8A6D00' }}>
+        <div className="flex items-center gap-1 text-lg font-bold" style={{ color: 'var(--yellow)' }}>
           <span aria-hidden="true">⚡</span>
           <span>{bolts}</span>
         </div>
         {streakDays > 0 && (
-          <div className="flex items-center gap-1 text-sm font-semibold" style={{ color: '#C99400' }}>
+          <div className="flex items-center gap-1 text-sm font-semibold" style={{ color: 'var(--yellow-bright)' }}>
             <span aria-hidden="true">🔥</span>
             <span>{streakDays}-day streak</span>
           </div>
@@ -58,7 +59,7 @@ function StatsRecap({ bolts, streakDays, nextLessons }) {
             <div
               key={l.id}
               className="flex-1 rounded-xl p-2.5 text-xs"
-              style={{ background: '#F5F0E8', border: '1px dashed var(--border)', color: 'var(--ink-2)' }}
+              style={{ background: 'var(--surface-2)', border: '1px dashed var(--border)', color: 'var(--ink-2)' }}
             >
               <div className="flex items-center gap-1 font-semibold mb-0.5" style={{ color: 'var(--ink)' }}>
                 <span aria-hidden="true">🔒</span>
@@ -73,17 +74,17 @@ function StatsRecap({ bolts, streakDays, nextLessons }) {
   )
 }
 
-// Hard-gated bottom sheet: no close button, backdrop tap does nothing,
-// and dragging it down always rubber-bands back rather than actually
-// dismissing. Per spec, there is no way out without submitting at
-// least an email.
+// Bottom sheet with no close button: backdrop tap does nothing and
+// dragging it down always rubber-bands back. The only way out without
+// an email is the "Keep playing" link, shown when the caller passes
+// onSkip.
 //
 // Defaults to the minimal (email-only) form, not the full one: real ad
 // traffic was converting at 0% with the 5-field form as the first
 // thing shown. Lowest-friction ask goes first now, with the fuller
 // form as an opt-in upgrade for people willing to give more, not the
 // other way around.
-export default function CaptureSheet({ visible, onSubmitted, bolts = 0, streakDays = 0, nextLessons = [] }) {
+export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, streakDays = 0, nextLessons = [] }) {
   const [mode, setMode] = useState('minimal') // minimal | full
   const [firstName, setFirstName] = useState('')
   const [email, setEmail] = useState('')
@@ -92,37 +93,45 @@ export default function CaptureSheet({ visible, onSubmitted, bolts = 0, streakDa
   const [journeyStage, setJourneyStage] = useState('')
   const [minimalEmail, setMinimalEmail] = useState('')
   const [status, setStatus] = useState('idle') // idle | submitting | error
+  const [errorMessage, setErrorMessage] = useState('')
   const [dragY, setDragY] = useState(0)
   const dragging = useRef(false)
 
   const fullValid = firstName.trim() && isValidEmail(email) && /^\d{5}$/.test(zip) && trade && journeyStage
   const minimalValid = isValidEmail(minimalEmail)
 
-  async function handleFullSubmit(e) {
-    e.preventDefault()
-    if (!fullValid) return
+  // The lead counts the moment Formspree has it. The sign-in link is a
+  // bonus on top: if Supabase can't send it (not configured, or its
+  // email rate limit), the player still gets through and Lead still
+  // fires. The previous live build blocked both on a failed link, after
+  // the email had already been collected.
+  async function submit(lead) {
     setStatus('submitting')
+    setErrorMessage('')
     try {
-      await submitLead({ firstName, email, zip, trade, journeyStage, source: 'full' })
-      trackLead('full')
-      onSubmitted()
+      await submitLead(lead)
     } catch {
+      setErrorMessage('Something went wrong. Mind trying again?')
       setStatus('error')
+      return
     }
+    trackLead(lead.source)
+    if (isSyncAvailable()) await sendMagicLink(lead.email).catch(() => {})
+    onSubmitted()
   }
 
-  async function handleMinimalSubmit(e) {
+  function handleFullSubmit(e) {
+    e.preventDefault()
+    if (!fullValid) return
+    submit({ firstName, email, zip, trade, journeyStage, source: 'full' })
+  }
+
+  function handleMinimalSubmit(e) {
     e.preventDefault()
     if (!minimalValid) return
-    setStatus('submitting')
-    try {
-      await submitLead({ email: minimalEmail, source: 'minimal' })
-      trackLead('minimal')
-      onSubmitted()
-    } catch {
-      setStatus('error')
-    }
+    submit({ email: minimalEmail, source: 'minimal' })
   }
+
 
   function handlePointerDown(e) {
     dragging.current = { startY: e.clientY }
@@ -151,7 +160,7 @@ export default function CaptureSheet({ visible, onSubmitted, bolts = 0, streakDa
       <div
         className="relative w-full rounded-t-3xl p-5 pb-7 shadow-[0_-8px_24px_rgba(0,0,0,0.15)]"
         style={{
-          background: '#FFFFFF',
+          background: 'var(--surface)',
           borderTop: '1px solid var(--border)',
           transform: visible ? `translateY(${dragY}px)` : 'translateY(100%)',
           transition: dragging.current ? 'none' : 'transform 320ms cubic-bezier(0.32,0.72,0,1)',
@@ -163,6 +172,17 @@ export default function CaptureSheet({ visible, onSubmitted, bolts = 0, streakDa
         onPointerCancel={handlePointerUp}
       >
         <div className="w-10 h-1.5 rounded-full mx-auto mb-4" style={{ background: 'var(--border)' }} />
+
+        {onSkip && (
+          <button
+            type="button"
+            onClick={onSkip}
+            className="absolute right-5 top-4 text-xs font-semibold"
+            style={{ color: 'var(--ink-2)' }}
+          >
+            Keep playing
+          </button>
+        )}
 
         {mode === 'full' ? (
           <form onSubmit={handleFullSubmit} className="flex flex-col gap-2.5">
@@ -230,7 +250,7 @@ export default function CaptureSheet({ visible, onSubmitted, bolts = 0, streakDa
               className="rounded-xl py-2.5 text-sm font-bold mt-1"
               style={{
                 background: 'var(--yellow)',
-                color: 'var(--ink)',
+                color: '#090b0e',
                 opacity: !fullValid || status === 'submitting' ? 0.6 : 1,
               }}
             >
@@ -238,7 +258,7 @@ export default function CaptureSheet({ visible, onSubmitted, bolts = 0, streakDa
             </button>
             {status === 'error' && (
               <p className="text-xs" style={{ color: 'var(--red)' }}>
-                Something went wrong. Mind trying again?
+                {errorMessage}
               </p>
             )}
 
@@ -269,7 +289,7 @@ export default function CaptureSheet({ visible, onSubmitted, bolts = 0, streakDa
               className="rounded-xl py-2.5 text-sm font-bold mt-1"
               style={{
                 background: 'var(--yellow)',
-                color: 'var(--ink)',
+                color: '#090b0e',
                 opacity: !minimalValid || status === 'submitting' ? 0.6 : 1,
               }}
             >
@@ -277,7 +297,7 @@ export default function CaptureSheet({ visible, onSubmitted, bolts = 0, streakDa
             </button>
             {status === 'error' && (
               <p className="text-xs" style={{ color: 'var(--red)' }}>
-                Something went wrong. Mind trying again?
+                {errorMessage}
               </p>
             )}
 

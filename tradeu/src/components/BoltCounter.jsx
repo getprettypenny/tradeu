@@ -21,10 +21,10 @@ export default function BoltCounter({ total, pulseKey }) {
 
   return (
     <div
-      className="relative inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-semibold shrink-0"
-      style={{ background: '#FFF6D6', color: '#8A6D00' }}
+      className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-semibold shrink-0 ${showPop ? 'bolt-flash' : ''}`}
+      style={{ background: 'var(--surface-2)', color: 'var(--yellow)' }}
     >
-      <span aria-hidden="true">⚡</span>
+      <span aria-hidden="true" className={showPop ? 'bolt-spark' : ''}>⚡</span>
       <span>{total}</span>
       {showPop && (
         <span key={pulseKey} className="bolt-pop" aria-hidden="true">
