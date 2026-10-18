@@ -94,8 +94,8 @@ export default function ChallengeQuiz({ bolts, boltPulse, onEarnBolt, onComplete
           onClick={handleContinue}
           className="w-full rounded-xl py-3 text-sm font-semibold transition-colors"
           style={{
-            background: answered ? 'var(--ink)' : 'var(--border)',
-            color: answered ? '#fff' : 'var(--ink-3)',
+             background: answered ? 'var(--yellow)' : 'var(--border)',
+             color: answered ? '#090b0e' : 'var(--ink-3)',
             cursor: answered ? 'pointer' : 'not-allowed',
           }}
         >

@@ -98,8 +98,8 @@ export default function GameRound({ bolts, boltPulse, onEarnBolt, onComplete }) 
           onClick={handleContinue}
           className="w-full rounded-xl py-3 text-sm font-semibold transition-colors"
           style={{
-            background: allFound ? 'var(--ink)' : 'var(--border)',
-            color: allFound ? '#fff' : 'var(--ink-3)',
+             background: allFound ? 'var(--yellow)' : 'var(--border)',
+             color: allFound ? '#090b0e' : 'var(--ink-3)',
             cursor: allFound ? 'pointer' : 'not-allowed',
           }}
         >

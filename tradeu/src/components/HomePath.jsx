@@ -1,4 +1,5 @@
 import BoltCounter from './BoltCounter'
+import AccountSyncPrompt from './AccountSyncPrompt'
 
 const NODE_Y_START = 40
 const NODE_Y_GAP = 148
@@ -52,7 +53,7 @@ function PlugBadge({ state }) {
   )
 }
 
-export default function HomePath({ lessons, onSelect, bolts, footer }) {
+export default function HomePath({ lessons, onSelect, bolts, xp = 0, footer }) {
   const height = NODE_Y_START + (lessons.length - 1) * NODE_Y_GAP + 100
 
   return (
@@ -66,7 +67,13 @@ export default function HomePath({ lessons, onSelect, bolts, footer }) {
             Follow the path to level up.
           </p>
         </div>
-        <BoltCounter total={bolts} pulseKey={0} />
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold" style={{ color: 'var(--yellow)' }}>LVL {Math.floor(xp / 100) + 1}</span>
+          <BoltCounter total={bolts} pulseKey={0} />
+        </div>
+      </div>
+      <div className="px-5 pb-2 text-right">
+        <AccountSyncPrompt triggerLabel="Restore progress" title="Restore your progress" />
       </div>
 
       <div className="relative" style={{ height }}>

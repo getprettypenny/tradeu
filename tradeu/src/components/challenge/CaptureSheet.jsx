@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { submitLead } from '../../lib/formspree'
 import { trackLead } from '../../lib/pixel'
+import { isSyncAvailable, sendMagicLink } from '../../lib/supabase'
 
 const TRADE_OPTIONS = [
   { value: 'electrical', label: '⚡ Electrical' },
@@ -17,7 +18,7 @@ const JOURNEY_OPTIONS = [
 ]
 
 const inputStyle = {
-  background: '#FFFFFF',
+  background: 'var(--surface-2)',
   border: '1px solid var(--border)',
   color: 'var(--ink)',
 }
@@ -36,7 +37,7 @@ function isValidEmail(email) {
 // thing shown. Lowest-friction ask goes first now, with the fuller
 // form as an opt-in upgrade for people willing to give more, not the
 // other way around.
-export default function CaptureSheet({ visible, onSubmitted }) {
+export default function CaptureSheet({ visible, onSubmitted, onSkip }) {
   const [mode, setMode] = useState('minimal') // minimal | full
   const [firstName, setFirstName] = useState('')
   const [email, setEmail] = useState('')
@@ -45,6 +46,7 @@ export default function CaptureSheet({ visible, onSubmitted }) {
   const [journeyStage, setJourneyStage] = useState('')
   const [minimalEmail, setMinimalEmail] = useState('')
   const [status, setStatus] = useState('idle') // idle | submitting | error
+  const [errorMessage, setErrorMessage] = useState('')
   const [dragY, setDragY] = useState(0)
   const dragging = useRef(false)
 
@@ -55,11 +57,19 @@ export default function CaptureSheet({ visible, onSubmitted }) {
     e.preventDefault()
     if (!fullValid) return
     setStatus('submitting')
+    setErrorMessage('')
     try {
       await submitLead({ firstName, email, zip, trade, journeyStage, source: 'full' })
+      if (!isSyncAvailable()) {
+        setErrorMessage('Your email was collected, but account sync is not configured in this build.')
+        setStatus('error')
+        return
+      }
+      await sendMagicLink(email)
       trackLead('full')
       onSubmitted()
     } catch {
+      setErrorMessage('We could not send your sign-in link. Check the email and try again.')
       setStatus('error')
     }
   }
@@ -68,11 +78,19 @@ export default function CaptureSheet({ visible, onSubmitted }) {
     e.preventDefault()
     if (!minimalValid) return
     setStatus('submitting')
+    setErrorMessage('')
     try {
       await submitLead({ email: minimalEmail, source: 'minimal' })
+      if (!isSyncAvailable()) {
+        setErrorMessage('Your email was collected, but account sync is not configured in this build.')
+        setStatus('error')
+        return
+      }
+      await sendMagicLink(minimalEmail)
       trackLead('minimal')
       onSubmitted()
     } catch {
+      setErrorMessage('We could not send your sign-in link. Check the email and try again.')
       setStatus('error')
     }
   }
@@ -104,7 +122,7 @@ export default function CaptureSheet({ visible, onSubmitted }) {
       <div
         className="relative w-full rounded-t-3xl p-5 pb-7 shadow-[0_-8px_24px_rgba(0,0,0,0.15)]"
         style={{
-          background: '#FFFFFF',
+           background: 'var(--surface)',
           borderTop: '1px solid var(--border)',
           transform: visible ? `translateY(${dragY}px)` : 'translateY(100%)',
           transition: dragging.current ? 'none' : 'transform 320ms cubic-bezier(0.32,0.72,0,1)',
@@ -117,13 +135,24 @@ export default function CaptureSheet({ visible, onSubmitted }) {
       >
         <div className="w-10 h-1.5 rounded-full mx-auto mb-4" style={{ background: 'var(--border)' }} />
 
+        {onSkip && (
+          <button
+            type="button"
+            onClick={onSkip}
+            className="absolute right-5 top-4 text-xs font-semibold"
+            style={{ color: 'var(--ink-2)' }}
+          >
+            Keep playing
+          </button>
+        )}
+
         {mode === 'full' ? (
           <form onSubmit={handleFullSubmit} className="flex flex-col gap-2.5">
             <h3 className="text-base font-semibold mb-0.5" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              Save your score
+              Save your progress
             </h3>
             <p className="text-sm mb-2" style={{ color: 'var(--ink-2)' }}>
-              Get notified when new scenes drop, and find out what's next for your trade.
+              We'll email a sign-in link so your progress follows you across devices.
             </p>
 
             <input
@@ -188,15 +217,15 @@ export default function CaptureSheet({ visible, onSubmitted }) {
               className="rounded-xl py-2.5 text-sm font-bold mt-1"
               style={{
                 background: 'var(--yellow)',
-                color: 'var(--ink)',
+                 color: '#090b0e',
                 opacity: !fullValid || status === 'submitting' ? 0.6 : 1,
               }}
             >
-              {status === 'submitting' ? 'Saving…' : 'Save My Score'}
+              {status === 'submitting' ? 'Saving…' : 'Save & Send Link'}
             </button>
             {status === 'error' && (
               <p className="text-xs" style={{ color: 'var(--red)' }}>
-                Something went wrong. Mind trying again?
+                {errorMessage}
               </p>
             )}
 
@@ -212,10 +241,10 @@ export default function CaptureSheet({ visible, onSubmitted }) {
         ) : (
           <form onSubmit={handleMinimalSubmit} className="flex flex-col gap-2.5">
             <h3 className="text-base font-semibold mb-0.5" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              Save your score
+              Save your progress
             </h3>
             <p className="text-sm mb-2" style={{ color: 'var(--ink-2)' }}>
-              Drop your email and we'll save your progress and let you know when new scenes drop.
+              Drop your email and we'll send a magic link to save your progress across devices.
             </p>
             <input
               required
@@ -232,15 +261,15 @@ export default function CaptureSheet({ visible, onSubmitted }) {
               className="rounded-xl py-2.5 text-sm font-bold mt-1"
               style={{
                 background: 'var(--yellow)',
-                color: 'var(--ink)',
+                 color: '#090b0e',
                 opacity: !minimalValid || status === 'submitting' ? 0.6 : 1,
               }}
             >
-              {status === 'submitting' ? 'Saving…' : 'Save My Score'}
+              {status === 'submitting' ? 'Saving…' : 'Save & Send Link'}
             </button>
             {status === 'error' && (
               <p className="text-xs" style={{ color: 'var(--red)' }}>
-                Something went wrong. Mind trying again?
+                {errorMessage}
               </p>
             )}
 

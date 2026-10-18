@@ -45,6 +45,25 @@ export function saveBolts(count) {
   }
 }
 
+const XP_KEY = 'tradeu:xp'
+
+export function loadXp() {
+  try {
+    const n = Number(localStorage.getItem(XP_KEY))
+    return Number.isFinite(n) && n >= 0 ? n : 0
+  } catch {
+    return 0
+  }
+}
+
+export function saveXp(count) {
+  try {
+    localStorage.setItem(XP_KEY, String(count))
+  } catch {
+    // storage unavailable, XP just won't persist this session
+  }
+}
+
 // Whether this browser has already handed over a lead (name + email,
 // at minimum) through ANY of the three capture surfaces: the landing
 // page form, the /play signup card, or the /challenge capture sheet.

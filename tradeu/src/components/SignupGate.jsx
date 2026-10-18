@@ -3,7 +3,7 @@ import { submitLead } from '../lib/formspree'
 import { trackLead } from '../lib/pixel'
 
 const inputStyle = {
-  background: '#FFFFFF',
+  background: 'var(--surface-2)',
   border: '1px solid var(--border)',
   color: 'var(--ink)',
 }
@@ -74,7 +74,7 @@ export default function SignupGate({ onSubmitted }) {
           type="submit"
           disabled={status === 'submitting'}
           className="rounded-xl py-2.5 text-sm font-semibold mt-1"
-          style={{ background: 'var(--ink)', color: '#fff', opacity: status === 'submitting' ? 0.7 : 1 }}
+          style={{ background: 'var(--yellow)', color: '#090b0e', opacity: status === 'submitting' ? 0.7 : 1 }}
         >
           {status === 'submitting' ? 'Sending…' : 'Notify me'}
         </button>

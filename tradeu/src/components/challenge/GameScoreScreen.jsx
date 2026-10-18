@@ -22,7 +22,7 @@ export default function GameScoreScreen({ violationsFound, totalViolations, onNe
         type="button"
         onClick={onNext}
         className="mt-4 w-full rounded-xl py-3 text-sm font-semibold"
-        style={{ background: 'var(--ink)', color: '#fff' }}
+         style={{ background: 'var(--yellow)', color: '#090b0e' }}
       >
         Try the Quiz →
       </button>

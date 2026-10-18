@@ -6,6 +6,9 @@ import WireQuestion from './WireQuestion'
 import Outlet from './scenes/Outlet'
 import { playBonus, playFound, playSceneClear, playTimeout } from '../lib/sound'
 import { loadRoomsSeen, recordRoomSeen } from '../lib/progress'
+import AccountSyncPrompt from './AccountSyncPrompt'
+import ComboOrder from './ComboOrder'
+import BoltCelebration from './BoltCelebration'
 
 const ROUND_SECONDS = 25
 const COMBO_SIZE = 10
@@ -14,7 +17,8 @@ const HOTSPOT_HINT_ROOM_LIMIT = 3
 
 function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center text-center px-8 py-10 gap-2">
+    <div className="relative flex-1 flex flex-col items-center justify-center text-center px-8 py-10 gap-2 overflow-hidden">
+      <BoltCelebration />
       <div className="pop-in text-5xl">🎉</div>
       <h2 className="text-xl font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
         Lesson complete!
@@ -35,7 +39,7 @@ function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit 
         type="button"
         onClick={onExit}
         className="mt-4 w-full rounded-xl py-3 text-sm font-semibold"
-        style={{ background: 'var(--ink)', color: '#fff' }}
+        style={{ background: 'var(--yellow)', color: '#090b0e' }}
       >
         Continue
       </button>
@@ -47,6 +51,7 @@ function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit 
       >
         Do it again
       </button>
+      <AccountSyncPrompt />
     </div>
   )
 }
@@ -87,6 +92,7 @@ export default function Lesson({
   // Lesson itself knowing anything about Pixel or ad funnels.
   onStart,
   onItemComplete,
+  onItemStart,
   onTimeout,
   onMissTap,
   // Ad traffic lands straight on /play with intent already spent getting
@@ -97,7 +103,7 @@ export default function Lesson({
   // the Ready screen as normal.
   autoStart = false,
 }) {
-  const [started, setStarted] = useState(autoStart)
+  const [started, setStarted] = useState(true)
   const [timedMode, setTimedMode] = useState(false)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [foundIds, setFoundIds] = useState([])
@@ -127,6 +133,11 @@ export default function Lesson({
     if (!started || isQuiz) return
     setShowHotspotHint(loadRoomsSeen() < HOTSPOT_HINT_ROOM_LIMIT)
     recordRoomSeen()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, questionIndex])
+
+  useEffect(() => {
+    if (started && !complete) onItemStart?.(questionIndex, lesson.questions.length)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [started, questionIndex])
   const isLastQuestion = questionIndex === lesson.questions.length - 1
@@ -240,7 +251,7 @@ export default function Lesson({
   }
 
   function handleRestart() {
-    setStarted(false)
+    setStarted(true)
     setQuestionIndex(0)
     setFoundIds([])
     setActiveTap(null)
@@ -304,7 +315,7 @@ export default function Lesson({
               setStarted(true)
             }}
             className="mt-2 w-full rounded-xl py-3 text-sm font-semibold"
-            style={{ background: 'var(--ink)', color: '#fff' }}
+            style={{ background: 'var(--yellow)', color: '#090b0e' }}
           >
             Start
           </button>
@@ -341,7 +352,7 @@ export default function Lesson({
             type="button"
             onClick={handleTryAgain}
             className="mt-2 w-full rounded-xl py-3 text-sm font-semibold"
-            style={{ background: 'var(--ink)', color: '#fff' }}
+            style={{ background: 'var(--yellow)', color: '#090b0e' }}
           >
             Try Again
           </button>
@@ -365,6 +376,8 @@ export default function Lesson({
             <p className="text-sm mb-3" style={{ color: 'var(--ink-2)' }}>
               {question.narrative}
             </p>
+
+            <ComboOrder lesson={lesson} questionIndex={questionIndex} streak={streak} />
 
             {isQuiz ? (
               question.interaction === 'wires' ? (
@@ -397,8 +410,8 @@ export default function Lesson({
               onClick={handleContinue}
               className="w-full rounded-xl py-3 text-sm font-semibold transition-colors"
               style={{
-                background: canContinue ? 'var(--ink)' : 'var(--border)',
-                color: canContinue ? '#fff' : 'var(--ink-3)',
+                background: canContinue ? 'var(--yellow)' : 'var(--border)',
+                color: canContinue ? '#090b0e' : 'var(--ink-3)',
                 cursor: canContinue ? 'pointer' : 'not-allowed',
               }}
             >

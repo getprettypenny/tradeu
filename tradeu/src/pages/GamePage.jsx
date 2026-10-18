@@ -12,6 +12,8 @@ import {
   saveCompletedLessonIds,
   loadBolts,
   saveBolts,
+  loadXp,
+  saveXp,
   loadLeadCaptured,
   saveLeadCaptured,
 } from '../lib/progress'
@@ -34,6 +36,7 @@ export default function GamePage() {
   const [selectedLessonId, setSelectedLessonId] = useState(null)
   const [completedLessonIds, setCompletedLessonIds] = useState(() => loadCompletedLessonIds())
   const [bolts, setBolts] = useState(() => loadBolts())
+  const [xp, setXp] = useState(() => loadXp())
   const [boltPulse, setBoltPulse] = useState(0)
   const [signupSubmitted, setSignupSubmitted] = useState(() => loadLeadCaptured())
 
@@ -73,11 +76,14 @@ export default function GamePage() {
   }
 
   function handleComplete(lessonId) {
-    setCompletedLessonIds((prev) => {
-      if (prev.includes(lessonId)) return prev
-      const next = [...prev, lessonId]
-      saveCompletedLessonIds(next)
-      return next
+    if (completedLessonIds.includes(lessonId)) return
+    const next = [...completedLessonIds, lessonId]
+    setCompletedLessonIds(next)
+    saveCompletedLessonIds(next)
+    setXp((current) => {
+      const nextXp = current + 50
+      saveXp(nextXp)
+      return nextXp
     })
   }
 
@@ -107,7 +113,8 @@ export default function GamePage() {
   function handleIntroLeadSubmitted() {
     saveLeadCaptured()
     setSignupSubmitted(true)
-    setIntroStep('done')
+    trackCustom('IntroCaptureSubmitted')
+    setIntroStep('game')
   }
 
   // Funnel-step Pixel events for the ad-linked intro flow only -- this
@@ -126,6 +133,13 @@ export default function GamePage() {
   }
   function handleIntroItemComplete(index) {
     trackCustom(`IntroRoom${index + 1}Complete`)
+    if (index === 0 && !signupSubmitted) {
+      trackCustom('IntroCaptureShown')
+      setIntroStep('capture')
+    }
+  }
+  function handleIntroItemStart(index) {
+    trackCustom(`IntroRoom${index + 1}Started`)
   }
   function handleIntroTimeout(index) {
     trackCustom('IntroTimeout', { room: index + 1 })
@@ -136,11 +150,6 @@ export default function GamePage() {
   function handleIntroMissTap(index) {
     trackCustom('IntroMissTap', { room: index + 1 })
   }
-  function handleIntroCaptureShown() {
-    trackCustom('IntroCaptureShown')
-    setIntroStep('capture')
-  }
-
   const frame = (children) => (
     <div
       className="min-h-screen w-full flex justify-center md:py-8 md:px-4"
@@ -170,7 +179,7 @@ export default function GamePage() {
           lesson={electricalBasicsLesson}
           showExit={false}
           autoStart
-          onExit={handleIntroCaptureShown}
+          onExit={() => setIntroStep('done')}
           onComplete={handleComplete}
           bolts={bolts}
           boltPulse={boltPulse}
@@ -181,10 +190,15 @@ export default function GamePage() {
           onStreakReset={handleStreakReset}
           onStart={handleIntroStart}
           onItemComplete={handleIntroItemComplete}
+          onItemStart={handleIntroItemStart}
           onTimeout={handleIntroTimeout}
           onMissTap={handleIntroMissTap}
         />
-        <CaptureSheet visible={introStep === 'capture'} onSubmitted={handleIntroLeadSubmitted} />
+        <CaptureSheet
+          visible={introStep === 'capture'}
+          onSubmitted={handleIntroLeadSubmitted}
+          onSkip={() => setIntroStep('game')}
+        />
       </>,
     )
   }
@@ -209,6 +223,7 @@ export default function GamePage() {
         lessons={lessonsWithStatus}
         onSelect={handleSelect}
         bolts={bolts}
+        xp={xp}
         footer={
           allLessonsComplete ? (
             signupSubmitted ? (

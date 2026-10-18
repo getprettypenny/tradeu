@@ -19,7 +19,7 @@ export default function FeedbackSheet({ hotspot, onClose }) {
         className={`relative w-full rounded-t-3xl p-5 pb-7 shadow-[0_-8px_24px_rgba(0,0,0,0.12)] transition-transform duration-200 ${
           open ? 'translate-y-0' : 'translate-y-full'
         }`}
-        style={{ background: '#FFFFFF', borderTop: '1px solid var(--border)' }}
+        style={{ background: 'var(--surface)', borderTop: '1px solid var(--border)' }}
       >
         {hotspot && (
           <>
@@ -55,7 +55,7 @@ export default function FeedbackSheet({ hotspot, onClose }) {
               type="button"
               onClick={onClose}
               className="mt-4 w-full rounded-xl py-2.5 text-sm font-medium"
-              style={{ background: 'var(--ink)', color: '#fff' }}
+              style={{ background: 'var(--yellow)', color: '#090b0e' }}
             >
               Got it
             </button>
