@@ -4,7 +4,7 @@ import HomePath from '../components/HomePath'
 import SignupGate from '../components/SignupGate'
 import SignupThankYou from '../components/SignupThankYou'
 import CaptureSheet from '../components/challenge/CaptureSheet'
-import { electricalBasicsLesson } from '../lessons/electricalBasics'
+import { electricalBasicsLesson, adIntroLesson } from '../lessons/electricalBasics'
 import { knowYourWiresLesson } from '../lessons/knowYourWires'
 import { gfciAfciLesson } from '../lessons/gfciAfci'
 import {
@@ -55,7 +55,7 @@ export default function GamePage() {
 
   // Ads link straight here. A browser that hasn't handed over a lead
   // yet (on ANY surface -- landing page, /play, or /challenge) plays
-  // the gamified 3-scene intro first and only sees the home path after
+  // the gamified 3-room intro first and only sees the home path after
   // submitting the lead form. Anyone already captured skips straight
   // to the normal path below, never forced to replay it.
   const [introStep, setIntroStep] = useState(() => (loadLeadCaptured() ? 'done' : 'game')) // game | capture | done
@@ -113,6 +113,7 @@ export default function GamePage() {
   }
 
   function handleIntroLeadSubmitted() {
+    trackCustom('IntroCaptureSubmitted')
     saveLeadCaptured()
     setSignupSubmitted(true)
     setIntroStep('done')
@@ -120,9 +121,20 @@ export default function GamePage() {
 
   // Funnel-step Pixel events for the ad-linked intro flow only -- this
   // is the one path real ad traffic actually walks, so these are the
-  // events worth watching for drop-off (PageView -> IntroStart ->
-  // IntroRoom1/2/3Complete -> IntroCaptureShown -> Lead). Regular
-  // lessons picked off the home path don't fire any of these.
+  // events worth watching for drop-off. Regular lessons picked off the
+  // home path don't fire any of these. Per room N (1-3):
+  //
+  //   IntroRoomNStarted     room shown
+  //   IntroRoomNFirstTap    tapped any hotspot at all (once per room)
+  //   IntroMissTap          tapped scenery, missed every hotspot (once per room, {room})
+  //   IntroRoomNNudge       8s with no find, hint ring shown
+  //   IntroRoomNShowMe      tapped "Show me" to reveal a violation
+  //   IntroRoomNFindK       Kth violation found ({total, revealed})
+  //   IntroRoomNComplete    tapped Continue out of the room
+  //
+  // then IntroCaptureShown -> IntroCaptureSubmitted (plus Meta's
+  // standard Lead, fired by the capture sheet itself). Names match the
+  // ones the previous live build sent, so Events Manager history lines up.
   //
   // IntroStartTimed vs IntroStartUntimed also tells us whether people
   // are opting into the timer at all now that it's no longer forced --
@@ -132,14 +144,26 @@ export default function GamePage() {
     trackCustom('IntroStart')
     trackCustom(timedMode ? 'IntroStartTimed' : 'IntroStartUntimed')
   }
+  function handleIntroItemStart(index) {
+    trackCustom(`IntroRoom${index + 1}Started`)
+  }
   function handleIntroItemComplete(index) {
     trackCustom(`IntroRoom${index + 1}Complete`)
+  }
+  function handleIntroFirstTap(index) {
+    trackCustom(`IntroRoom${index + 1}FirstTap`)
+  }
+  function handleIntroFind(index, found, total, revealed) {
+    trackCustom(`IntroRoom${index + 1}Find${found}`, { total, revealed })
+  }
+  function handleIntroHint(index, kind) {
+    trackCustom(`IntroRoom${index + 1}${kind === 'show-me' ? 'ShowMe' : 'Nudge'}`)
   }
   function handleIntroTimeout(index) {
     trackCustom('IntroTimeout', { room: index + 1 })
   }
-  // Fires every time a fresh visitor taps the room itself but misses
-  // every hotspot -- a direct read on "do people realize this is
+  // Fires once per room when a fresh visitor taps the room itself but
+  // misses every hotspot -- a direct read on "do people realize this is
   // tappable at all," separate from just watching completion rates.
   function handleIntroMissTap(index) {
     trackCustom('IntroMissTap', { room: index + 1 })
@@ -175,7 +199,7 @@ export default function GamePage() {
       <>
         <Lesson
           key="intro"
-          lesson={electricalBasicsLesson}
+          lesson={adIntroLesson}
           showExit={false}
           autoStart
           onExit={handleIntroCaptureShown}
@@ -188,9 +212,13 @@ export default function GamePage() {
           onStreakChange={handleStreakChange}
           onStreakReset={handleStreakReset}
           onStart={handleIntroStart}
+          onItemStart={handleIntroItemStart}
           onItemComplete={handleIntroItemComplete}
           onTimeout={handleIntroTimeout}
           onMissTap={handleIntroMissTap}
+          onFirstTap={handleIntroFirstTap}
+          onFind={handleIntroFind}
+          onHint={handleIntroHint}
         />
         <CaptureSheet
           visible={introStep === 'capture'}

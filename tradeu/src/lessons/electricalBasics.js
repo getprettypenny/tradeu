@@ -12,8 +12,11 @@ export const electricalBasicsLesson = {
       id: 'bathroom',
       type: 'inspect',
       jobLabel: 'Job: Bathroom Install',
-      narrative: 'You just wired this bathroom. Tap anything you think might fail inspection.',
-      completeMessage: 'Nice! You found every mistake in this room.',
+      narrative: "You just wired this bathroom. Start here: tap the outlet right next to the sink.",
+      completeMessage: 'Nailed it! You just spotted your first code violation.',
+      // Tutorial room: this hotspot gets the "tap here" ring from the
+      // very first second instead of after the usual idle delay.
+      guideHotspotId: 'bathroom-sink-outlet',
       Scene: Bathroom,
       hotspots: bathroomHotspots,
     },
@@ -45,4 +48,15 @@ export const electricalBasicsLesson = {
       hotspots: garageHotspots,
     },
   ],
+}
+
+// The ad-traffic intro on /play stops at three rooms: every extra room
+// before the capture sheet is one more place to lose someone, and the
+// funnel data already showed steep losses inside the first room. The
+// Garage stays in the full lesson on the home path. Same lesson id, so
+// finishing the intro still counts as finishing this lesson.
+export const adIntroLesson = {
+  ...electricalBasicsLesson,
+  description: 'Three rooms, a few mistakes hiding in each. Can you find them?',
+  questions: electricalBasicsLesson.questions.filter((q) => q.id !== 'garage'),
 }

@@ -9,7 +9,12 @@
 // scene rather than fading on a timer: it stops the moment THIS
 // hotspot is tapped (it switches to the isFound branch below), which
 // is a clearer "got it" signal than an arbitrary timeout.
-export default function Hotspot({ id, label, isViolation, explanation, code, cx, cy, isFound, showHint, onTap }) {
+//
+// `nudge` reuses the same yellow ring on ONE hotspot: Lesson.jsx sets it
+// on the next unfound violation when a player has gone a while without
+// a find (or from the start, on a guided tutorial room), so nobody is
+// left stuck behind a locked Continue button.
+export default function Hotspot({ id, label, isViolation, explanation, code, cx, cy, isFound, showHint, nudge, onTap }) {
   const tap = () => onTap({ id, label, isViolation, explanation, code })
 
   return (
@@ -40,7 +45,7 @@ export default function Hotspot({ id, label, isViolation, explanation, code, cx,
         />
       ) : (
         <>
-          {showHint && (
+          {(showHint || nudge) && (
             <>
               <circle
                 cx={cx}

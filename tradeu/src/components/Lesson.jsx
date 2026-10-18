@@ -11,6 +11,12 @@ const ROUND_SECONDS = 25
 const COMBO_SIZE = 10
 const COMBO_BONUS_SECONDS = 10
 const HOTSPOT_HINT_ROOM_LIMIT = 3
+// Escalating help in inspect rooms, so nobody is stuck behind a locked
+// Continue button: after this long without a find, the next unfound
+// violation gets the "tap here" ring...
+const NUDGE_AFTER_MS = 8000
+// ...and after this long, a "Show me" button reveals it outright.
+const SHOW_ME_AFTER_MS = 15000
 
 function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit }) {
   return (
@@ -86,9 +92,18 @@ export default function Lesson({
   // (Start tapped, each room/question cleared, a timeout hit) without
   // Lesson itself knowing anything about Pixel or ad funnels.
   onStart,
+  onItemStart,
   onItemComplete,
   onTimeout,
   onMissTap,
+  // Inside-the-room signals, so a stalled room can be told apart:
+  // never touched it, touched it but found nothing, or found some and
+  // got stuck. onFind gets (index, found, total, revealed) where
+  // `revealed` means "Show me" gave it away; onHint gets (index, kind)
+  // with kind 'nudge' (idle ring shown) or 'show-me' (button tapped).
+  onFirstTap,
+  onFind,
+  onHint,
   // Ad traffic lands straight on /play with intent already spent getting
   // here -- real funnel data showed ~99.5% of visitors never tapped past
   // the Ready screen, so the intro run skips it entirely and drops
@@ -109,6 +124,10 @@ export default function Lesson({
   const [timedOut, setTimedOut] = useState(false)
   const [retryTick, setRetryTick] = useState(0)
   const [showHotspotHint, setShowHotspotHint] = useState(false)
+  const [hintLevel, setHintLevel] = useState(0) // 0 none | 1 nudge ring | 2 + "Show me" button
+  const [revealedIds, setRevealedIds] = useState([])
+  const [hasTapped, setHasTapped] = useState(false)
+  const [missReported, setMissReported] = useState(false)
 
   // Mirrors what tapping "Start" would have reported, since autoStart
   // skips that button entirely.
@@ -129,6 +148,18 @@ export default function Lesson({
     recordRoomSeen()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [started, questionIndex])
+  useEffect(() => {
+    if (!started) return
+    onItemStart?.(questionIndex, lesson.questions.length)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, questionIndex])
+
+  // Per-room, per-attempt flags behind the once-per-room events.
+  useEffect(() => {
+    setHasTapped(false)
+    setMissReported(false)
+  }, [questionIndex, retryTick])
+
   const isLastQuestion = questionIndex === lesson.questions.length - 1
   const QuizVisual = question.visual ?? Outlet
 
@@ -140,6 +171,36 @@ export default function Lesson({
   const allFound = totalViolations === 0 ? false : foundViolations === totalViolations
 
   const canContinue = isQuiz ? selectedOptionId !== null : allFound
+
+  // The violation hints point at: a tutorial room's guided hotspot until
+  // it's found, otherwise the first violation still unfound.
+  const guideActive = !isQuiz && !!question.guideHotspotId && !foundIds.includes(question.guideHotspotId)
+  const nudgeTarget =
+    isQuiz || allFound
+      ? null
+      : guideActive
+        ? question.hotspots.find((h) => h.id === question.guideHotspotId)
+        : question.hotspots.find((h) => h.isViolation && !foundIds.includes(h.id))
+  const nudgeId = hintLevel >= 1 ? (nudgeTarget?.id ?? null) : null
+
+  // The idle clock restarts on every new room, retry and find. A guided
+  // room starts already nudged; that one isn't reported, since it says
+  // nothing about the player being stuck.
+  useEffect(() => {
+    setHintLevel(guideActive ? 1 : 0)
+    if (!started || isQuiz || allFound || timedOut) return
+    const timers = [setTimeout(() => setHintLevel(2), SHOW_ME_AFTER_MS)]
+    if (!guideActive) {
+      timers.push(
+        setTimeout(() => {
+          setHintLevel((l) => Math.max(l, 1))
+          onHint?.(questionIndex, 'nudge')
+        }, NUDGE_AFTER_MS),
+      )
+    }
+    return () => timers.forEach(clearTimeout)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, questionIndex, retryTick, foundViolations, allFound, timedOut])
   const currentRatio = isQuiz
     ? selectedOptionId !== null
       ? 1
@@ -183,11 +244,25 @@ export default function Lesson({
     }
   }
 
-  function handleTap(hotspot) {
+  function handleTap(hotspot, { revealed = false } = {}) {
     setActiveTap(hotspot)
+    if (!revealed && !hasTapped) {
+      setHasTapped(true)
+      onFirstTap?.(questionIndex)
+    }
     if (foundIds.includes(hotspot.id)) return
     setFoundIds((prev) => (prev.includes(hotspot.id) ? prev : [...prev, hotspot.id]))
-    if (hotspot.isViolation) registerCorrect()
+    if (!hotspot.isViolation) return
+    // A revealed answer still unlocks Continue but earns no bolt.
+    if (revealed) setRevealedIds((prev) => [...prev, hotspot.id])
+    else registerCorrect()
+    onFind?.(questionIndex, foundViolations + 1, totalViolations, revealed)
+  }
+
+  function handleShowMe() {
+    if (!nudgeTarget) return
+    onHint?.(questionIndex, 'show-me')
+    handleTap(nudgeTarget, { revealed: true })
   }
 
   function handleSelect(optionId) {
@@ -207,11 +282,15 @@ export default function Lesson({
   function handleBackgroundClick(e) {
     if (isQuiz) return
     if (e.target.closest('[role="button"]')) return
+    // Once per room, so the count reads as players rather than taps.
+    if (missReported) return
+    setMissReported(true)
     onMissTap?.(questionIndex, lesson.questions.length)
   }
 
   function handleTryAgain() {
     setFoundIds([])
+    setRevealedIds([])
     setSelectedOptionId(null)
     setActiveTap(null)
     setRetryTick((t) => t + 1)
@@ -222,7 +301,7 @@ export default function Lesson({
     onItemComplete?.(questionIndex, lesson.questions.length)
     const score = isQuiz
       ? { correct: selectedOptionId === question.correctOptionId ? 1 : 0, total: 1 }
-      : { correct: totalViolations, total: totalViolations }
+      : { correct: totalViolations - revealedIds.length, total: totalViolations }
 
     const nextResults = [...results, score]
 
@@ -236,6 +315,7 @@ export default function Lesson({
     setResults(nextResults)
     setQuestionIndex((i) => i + 1)
     setFoundIds([])
+    setRevealedIds([])
     setSelectedOptionId(null)
   }
 
@@ -243,6 +323,7 @@ export default function Lesson({
     setStarted(false)
     setQuestionIndex(0)
     setFoundIds([])
+    setRevealedIds([])
     setActiveTap(null)
     setSelectedOptionId(null)
     setResults([])
@@ -377,7 +458,12 @@ export default function Lesson({
               )
             ) : (
               <>
-                <Scene onTap={handleTap} foundIds={foundIds} showHint={showHotspotHint} />
+                <Scene
+                  onTap={handleTap}
+                  foundIds={foundIds}
+                  showHint={showHotspotHint && !nudgeId}
+                  nudgeId={nudgeId}
+                />
                 {allFound && (
                   <div
                     className="pop-in mt-4 rounded-xl p-4 text-sm"
@@ -390,7 +476,17 @@ export default function Lesson({
             )}
           </main>
 
-          <footer className="px-4 pb-6 pt-2">
+          <footer className="px-4 pb-6 pt-2 flex flex-col gap-2">
+            {hintLevel >= 2 && nudgeTarget && (
+              <button
+                type="button"
+                onClick={handleShowMe}
+                className="pop-in w-full rounded-xl py-3 text-sm font-semibold"
+                style={{ background: 'transparent', color: 'var(--ink)', border: '2px solid var(--ink)' }}
+              >
+                Stuck? Show me
+              </button>
+            )}
             <button
               type="button"
               disabled={!canContinue}

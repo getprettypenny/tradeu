@@ -39,7 +39,7 @@ export const hotspots = [
   },
 ]
 
-export default function Garage({ onTap, foundIds = [], showHint = false }) {
+export default function Garage({ onTap, foundIds = [], showHint = false, nudgeId = null }) {
   return (
     <svg
       viewBox="0 0 400 520"
@@ -151,7 +151,14 @@ export default function Garage({ onTap, foundIds = [], showHint = false }) {
 
       {/* ===== interactive hotspots ===== */}
       {hotspots.map((h) => (
-        <Hotspot key={h.id} {...h} isFound={foundIds.includes(h.id)} showHint={showHint} onTap={onTap} />
+        <Hotspot
+          key={h.id}
+          {...h}
+          isFound={foundIds.includes(h.id)}
+          showHint={showHint}
+          nudge={h.id === nudgeId}
+          onTap={onTap}
+        />
       ))}
     </svg>
   )

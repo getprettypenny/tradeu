@@ -1,6 +1,10 @@
 import Hotspot from './Hotspot'
-import { OutletIcon, GfciOutletIcon, SwitchIcon, OpenJunctionBoxIcon } from './fixtures'
+import { OutletIcon, GfciOutletIcon, SwitchIcon } from './fixtures'
 
+// Room 1 of the ad intro, so it's deliberately a tutorial: exactly one
+// violation, and electricalBasics.js points the player straight at it.
+// Funnel data showed ~96% of players never finished this room when it
+// had two violations and no way forward until both were found.
 export const hotspots = [
   {
     id: 'bathroom-sink-outlet',
@@ -10,15 +14,6 @@ export const hotspots = [
     code: 'NEC 210.8',
     cx: 208,
     cy: 300,
-  },
-  {
-    id: 'bathroom-toilet-junction-box',
-    label: 'Open junction box above toilet',
-    isViolation: true,
-    explanation: 'Junction boxes need a cover. Exposed wires are dangerous.',
-    code: 'NEC 314.25',
-    cx: 332,
-    cy: 150,
   },
   {
     id: 'bathroom-door-gfci-outlet',
@@ -38,7 +33,7 @@ export const hotspots = [
   },
 ]
 
-export default function Bathroom({ onTap, foundIds = [], showHint = false }) {
+export default function Bathroom({ onTap, foundIds = [], showHint = false, nudgeId = null }) {
   return (
     <svg
       viewBox="0 0 400 520"
@@ -132,13 +127,12 @@ export default function Bathroom({ onTap, foundIds = [], showHint = false }) {
 
       {/* ===== hotspot fixtures (visuals) ===== */}
       <OutletIcon x={198} y={291} />
-      <OpenJunctionBoxIcon cx={332} cy={150} />
       <GfciOutletIcon x={30} y={291} />
       <SwitchIcon x={30} y={181} />
 
       {/* ===== interactive hotspots ===== */}
       {hotspots.map((h) => (
-        <Hotspot key={h.id} {...h} isFound={foundIds.includes(h.id)} showHint={showHint} onTap={onTap} />
+        <Hotspot key={h.id} {...h} isFound={foundIds.includes(h.id)} showHint={showHint} nudge={h.id === nudgeId} onTap={onTap} />
       ))}
     </svg>
   )
