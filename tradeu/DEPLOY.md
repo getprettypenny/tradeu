@@ -46,24 +46,29 @@ handles this with CloudFront custom error responses.
 
 ## Every deploy after that
 
+From the `tradeu/` folder, with everything committed:
+
 ```bash
-cd tradeu
-S3_BUCKET=tradeuni-app-prod CLOUDFRONT_DISTRIBUTION_ID=E123ABC456 ./scripts/deploy.sh
+npm run deploy:dry   # build and list what would upload, change nothing
+npm run deploy       # build, upload to S3, invalidate CloudFront
 ```
 
-Or drop those two values into a `.env.deploy` file (gitignored — see
-below) in this directory and just run `./scripts/deploy.sh` from then on:
+The script reads `.env.deploy` (gitignored) from this folder:
 
 ```
 S3_BUCKET=tradeuni-app-prod
 CLOUDFRONT_DISTRIBUTION_ID=E123ABC456
+VITE_META_PIXEL_ID=1655061646226462
 ```
 
-The script builds, syncs `dist/` to S3 (deleting stale files), and
-invalidates the CloudFront cache so the new build goes live immediately
-instead of waiting out the cache TTL.
+It refuses to deploy uncommitted changes, so every live build maps to
+one commit. Hashed files in `assets/` are cached for a year; `index.html`,
+the service worker and the manifest are uploaded `no-cache`, so a new
+deploy reaches players on their next visit. Each deploy appends a line to
+`.deploy-history`, which `npm run ads:draft` uses to tag ads with the live
+commit (see `ads/README.md`).
 
-Requires the AWS CLI installed and configured (`aws configure`) with
+Requires the AWS CLI configured (`aws configure` or `aws sso login`) with
 credentials that can write to the bucket and create CloudFront
 invalidations.
 
@@ -83,8 +88,9 @@ VITE_FORMSPREE_URL=https://formspree.io/f/xxxxxxx S3_BUCKET=... CLOUDFRONT_DISTR
 
 `VITE_META_PIXEL_ID` is also optional and does nothing unless set — get one from
 Meta Business Suite → Events Manager → Connect a data source → Web → Meta
-Pixel, then set it the same way (env var, or in `.env.deploy` alongside
-`S3_BUCKET` and `CLOUDFRONT_DISTRIBUTION_ID`) before running
-`./scripts/deploy.sh` for a build you want ad tracking in. Without it,
-`src/lib/pixel.js` is a no-op and nothing Meta-related loads on the site
-at all.
+Pixel, then keep it in `.env.deploy`. The deploy script refuses to run without it,
+since a production build with no Pixel sends no funnel events.
+
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` come from `.env.local`,
+which Vite loads on its own. Without them, account sync is hidden and the
+rest of the app works as usual.

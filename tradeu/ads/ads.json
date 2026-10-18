@@ -1,0 +1,19 @@
+{
+  "utmCampaign": "spot-the-violation",
+  "variants": [
+    {
+      "id": "spot-it",
+      "image": "creative/spot-it.png",
+      "headline": "Can you spot the code violation?",
+      "primaryText": "This bathroom was just wired. One thing would fail inspection. Find it in under a minute, free, no signup.",
+      "callToAction": "PLAY_GAME"
+    },
+    {
+      "id": "inspector",
+      "image": "creative/inspector.png",
+      "headline": "Think like an electrical inspector",
+      "primaryText": "Tap your way through real rooms and catch the mistakes an inspector would. A 2-minute game for anyone curious about the electrical trade.",
+      "callToAction": "PLAY_GAME"
+    }
+  ]
+}
