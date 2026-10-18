@@ -34,7 +34,6 @@ if [ -f ".env.deploy" ]; then
 fi
 
 : "${S3_BUCKET:?Set S3_BUCKET in .env.deploy, e.g. S3_BUCKET=tradeuni-app-prod}"
-: "${CLOUDFRONT_DISTRIBUTION_ID:?Set CLOUDFRONT_DISTRIBUTION_ID in .env.deploy}"
 : "${VITE_META_PIXEL_ID:?Set VITE_META_PIXEL_ID in .env.deploy, or the live site sends no funnel events}"
 
 # Only ship committed code, so every live build maps to one commit and
@@ -74,6 +73,7 @@ if [ -n "$DRY_RUN" ]; then
   exit 0
 fi
 
+: "${CLOUDFRONT_DISTRIBUTION_ID:?Set CLOUDFRONT_DISTRIBUTION_ID in .env.deploy}"
 echo "==> Creating CloudFront invalidation"
 aws cloudfront create-invalidation \
   --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
