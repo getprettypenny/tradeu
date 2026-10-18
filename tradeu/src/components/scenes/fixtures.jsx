@@ -5,10 +5,12 @@
 // violation and compliant states.
 
 // Standard duplex outlet, no GFCI markings. x/y is the top-left corner.
-export function OutletIcon({ x, y }) {
+// `square` drops the corner radius on the plate (and switch toggle) for
+// scenes drawn with hard edges only.
+export function OutletIcon({ x, y, square = false }) {
   return (
     <g>
-      <rect x={x} y={y} width="20" height="28" rx="2" fill="#FBF8F2" stroke="var(--ink-2)" strokeWidth="1.5" />
+      <rect x={x} y={y} width="20" height="28" rx={square ? 0 : 2} fill="#FBF8F2" stroke="var(--ink-2)" strokeWidth="1.5" />
       <rect x={x + 4} y={y + 5} width="3" height="7" fill="var(--ink-2)" />
       <rect x={x + 13} y={y + 5} width="3" height="7" fill="var(--ink-2)" />
       <circle cx={x + 10} cy={y + 20} r="1.6" fill="var(--ink-2)" />
@@ -17,10 +19,10 @@ export function OutletIcon({ x, y }) {
 }
 
 // GFCI outlet with test/reset buttons. x/y is the top-left corner.
-export function GfciOutletIcon({ x, y }) {
+export function GfciOutletIcon({ x, y, square = false }) {
   return (
     <g>
-      <rect x={x} y={y} width="20" height="28" rx="2" fill="#FBF8F2" stroke="var(--ink-2)" strokeWidth="1.5" />
+      <rect x={x} y={y} width="20" height="28" rx={square ? 0 : 2} fill="#FBF8F2" stroke="var(--ink-2)" strokeWidth="1.5" />
       <rect x={x + 3} y={y + 4} width="6" height="4" fill="var(--blue)" />
       <rect x={x + 11} y={y + 4} width="6" height="4" fill="var(--red)" />
       <rect x={x + 4} y={y + 12} width="3" height="7" fill="var(--ink-2)" />
@@ -30,11 +32,11 @@ export function GfciOutletIcon({ x, y }) {
 }
 
 // Wall switch plate. x/y is the top-left corner.
-export function SwitchIcon({ x, y }) {
+export function SwitchIcon({ x, y, square = false }) {
   return (
     <g>
-      <rect x={x} y={y} width="20" height="28" rx="2" fill="#FBF8F2" stroke="var(--ink-2)" strokeWidth="1.5" />
-      <rect x={x + 6} y={y + 7} width="8" height="14" rx="1.5" fill="var(--ink-3)" stroke="var(--ink-2)" strokeWidth="1" />
+      <rect x={x} y={y} width="20" height="28" rx={square ? 0 : 2} fill="#FBF8F2" stroke="var(--ink-2)" strokeWidth="1.5" />
+      <rect x={x + 6} y={y + 7} width="8" height="14" rx={square ? 0 : 1.5} fill="var(--ink-3)" stroke="var(--ink-2)" strokeWidth="1" />
     </g>
   )
 }

@@ -1,11 +1,12 @@
 import Bathroom, { hotspots as bathroomHotspots } from '../components/scenes/Bathroom'
 import Kitchen, { hotspots as kitchenHotspots } from '../components/scenes/Kitchen'
 import Bedroom, { hotspots as bedroomHotspots } from '../components/scenes/Bedroom'
+import Garage, { hotspots as garageHotspots } from '../components/scenes/Garage'
 
 export const electricalBasicsLesson = {
   id: 'electrical-basics',
   title: 'Spot the Violation',
-  description: 'Three rooms, a few mistakes hiding in each. Can you find them?',
+  description: 'Four rooms, a few mistakes hiding in each. Can you find them?',
   questions: [
     {
       id: 'bathroom',
@@ -33,6 +34,15 @@ export const electricalBasicsLesson = {
       completeMessage: "Fan's good to go. No mistakes left.",
       Scene: Bedroom,
       hotspots: bedroomHotspots,
+    },
+    {
+      id: 'garage',
+      type: 'inspect',
+      jobLabel: 'Job: Garage Workshop',
+      narrative: 'Last stop: the garage. Tap anything that would fail inspection.',
+      completeMessage: 'Garage is up to code. Great work!',
+      Scene: Garage,
+      hotspots: garageHotspots,
     },
   ],
 }
