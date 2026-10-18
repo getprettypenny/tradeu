@@ -24,7 +24,7 @@ export const electricalBasicsLesson = {
       id: 'kitchen',
       type: 'inspect',
       jobLabel: 'Job: Kitchen Install',
-      narrative: 'Same idea: tap anything in this kitchen that looks off.',
+      narrative: 'Your turn: 2 mistakes are hiding in this kitchen. Tap anything that looks off.',
       completeMessage: 'Nice! The kitchen circuit is clean.',
       Scene: Kitchen,
       hotspots: kitchenHotspots,

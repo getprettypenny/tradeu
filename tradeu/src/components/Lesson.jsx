@@ -518,7 +518,22 @@ export default function Lesson({
             </button>
           </footer>
 
-          {!isQuiz && <FeedbackSheet hotspot={activeTap} onClose={() => setActiveTap(null)} />}
+          {!isQuiz && (
+            <FeedbackSheet
+              hotspot={activeTap}
+              onClose={() => setActiveTap(null)}
+              completeMessage={allFound ? question.completeMessage : null}
+              nextLabel={isLastQuestion ? 'Finish lesson' : 'Next room →'}
+              onNext={
+                allFound
+                  ? () => {
+                      setActiveTap(null)
+                      handleContinue()
+                    }
+                  : null
+              }
+            />
+          )}
         </>
       )}
     </>

@@ -59,6 +59,31 @@ export default function Hotspot({ id, label, isViolation, explanation, code, cx,
               <circle cx={cx} cy={cy} r={5} fill="var(--yellow)" className="hotspot-hint-dot" />
             </>
           )}
+          {nudge && (
+            // Spelled out, not just a ring: says what to do, not only where.
+            // Sits below the hotspot when it's too close to the top edge.
+            <g pointerEvents="none">
+              <rect
+                x={cx - 30}
+                y={cy < 60 ? cy + 26 : cy - 48}
+                width="60"
+                height="20"
+                fill="var(--yellow)"
+                stroke="#090b0e"
+                strokeWidth="1.5"
+              />
+              <text
+                x={cx}
+                y={cy < 60 ? cy + 40 : cy - 34}
+                textAnchor="middle"
+                fontSize="11"
+                fontWeight="700"
+                fill="#090b0e"
+              >
+                Tap here
+              </text>
+            </g>
+          )}
           <circle
             cx={cx}
             cy={cy}

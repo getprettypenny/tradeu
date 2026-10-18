@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { captureLead } from '../lib/leads'
+import { isSyncAvailable } from '../lib/supabase'
 
 const TRADE_OPTIONS = [
   { value: 'electrical', label: '⚡ Electrical' },
@@ -30,6 +31,12 @@ function isValidEmail(email) {
 // walking away from), and a curiosity-gap preview of what's still
 // locked. Shared between both form modes so the pitch doesn't change
 // depending on which one someone's looking at.
+// Accounts only exist when Supabase is configured in the build. Without
+// it, the pitch is new rooms by email, and it never promises an account
+// that won't arrive (progress stays saved on this device either way).
+const ACCOUNTS_ON = isSyncAvailable()
+const SUBMIT_LABEL = ACCOUNTS_ON ? 'Create My Account' : 'Send Me New Rooms'
+
 function StatsRecap({ bolts, streakDays, nextLessons }) {
   return (
     <>
@@ -46,10 +53,12 @@ function StatsRecap({ bolts, streakDays, nextLessons }) {
         )}
       </div>
       <h3 className="text-base font-semibold mb-0.5" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-        Don't lose your bolts
+        {ACCOUNTS_ON ? "Don't lose your bolts" : 'Want more rooms?'}
       </h3>
       <p className="text-sm mb-2" style={{ color: 'var(--ink-2)' }}>
-        Make a free account so your {bolts} bolts{streakDays > 0 ? ' and streak' : ''} are saved, and keep playing.
+        {ACCOUNTS_ON
+          ? `Make a free account so your ${bolts} bolts${streakDays > 0 ? ' and streak' : ''} are saved, and keep playing.`
+          : `Drop your email and we'll send new rooms as they come out. Your ${bolts} bolts stay saved on this device.`}
       </p>
       {nextLessons.length > 0 && (
         <div className="flex gap-2 mb-2">
@@ -241,7 +250,7 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, 
                 opacity: !fullValid || status === 'submitting' ? 0.6 : 1,
               }}
             >
-              {status === 'submitting' ? 'Creating…' : 'Create My Account'}
+              {status === 'submitting' ? 'Sending…' : SUBMIT_LABEL}
             </button>
             {status === 'error' && (
               <p className="text-xs" style={{ color: 'var(--red)' }}>
@@ -280,7 +289,7 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, 
                 opacity: !minimalValid || status === 'submitting' ? 0.6 : 1,
               }}
             >
-              {status === 'submitting' ? 'Creating…' : 'Create My Account'}
+              {status === 'submitting' ? 'Sending…' : SUBMIT_LABEL}
             </button>
             {status === 'error' && (
               <p className="text-xs" style={{ color: 'var(--red)' }}>

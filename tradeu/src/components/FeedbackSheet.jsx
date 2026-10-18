@@ -1,4 +1,8 @@
-export default function FeedbackSheet({ hotspot, onClose }) {
+// When the tap that's showing is the one that cleared the room, Lesson
+// passes `completeMessage` and `onNext`: the sheet then celebrates and
+// moves straight on, instead of "Got it" followed by a separate Continue
+// button further down the screen.
+export default function FeedbackSheet({ hotspot, onClose, completeMessage, nextLabel, onNext }) {
   const open = Boolean(hotspot)
 
   return (
@@ -51,13 +55,22 @@ export default function FeedbackSheet({ hotspot, onClose }) {
               </p>
             )}
 
+            {completeMessage && (
+              <p
+                className="pop-in mt-4 rounded-xl p-3 text-sm font-semibold"
+                style={{ background: 'var(--green-soft)', color: 'var(--green)', border: '1px solid var(--green)' }}
+              >
+                🎉 {completeMessage}
+              </p>
+            )}
+
             <button
               type="button"
-              onClick={onClose}
-              className="mt-4 w-full rounded-xl py-2.5 text-sm font-medium"
+              onClick={onNext ?? onClose}
+              className="mt-4 w-full rounded-xl py-2.5 text-sm font-semibold"
               style={{ background: 'var(--yellow)', color: '#090b0e' }}
             >
-              Got it
+              {onNext ? nextLabel : 'Got it'}
             </button>
           </>
         )}
