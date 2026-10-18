@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { submitLead } from '../../lib/formspree'
-import { saveLeadCaptured } from '../../lib/progress'
-import { trackLead } from '../../lib/pixel'
+import { captureLead } from '../../lib/leads'
 
 const TRADE_LABEL = {
   electrical: '⚡ Electrical',
@@ -32,9 +30,7 @@ export default function LeadForm() {
 
     setStatus('submitting')
     try {
-      await submitLead({ name, email, zip, trade, wantsMatch, source: 'landing-page' })
-      saveLeadCaptured()
-      trackLead('landing-page')
+      await captureLead({ name, email, zip, trade, wantsMatch, source: 'landing-page' })
       setSubmitted(true)
     } catch {
       setStatus('error')

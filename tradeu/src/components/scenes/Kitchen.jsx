@@ -16,7 +16,6 @@ export const hotspots = [
     label: 'Daisy-chained power strip',
     isViolation: true,
     explanation: 'Stacked power strips can overload the circuit.',
-    code: 'NEC 210.52',
     cx: 258,
     cy: 300,
   },

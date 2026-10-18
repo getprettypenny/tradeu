@@ -1,8 +1,7 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useEffect, useRef } from 'react'
 import LandingPage from './pages/LandingPage'
 import GamePage from './pages/GamePage'
-import ChallengePage from './pages/ChallengePage'
 import { initPixel, trackPageView } from './lib/pixel'
 import { captureUtmParams } from './lib/utm'
 import { isSyncAvailable, restoreProgress, supabase, syncLocalProgress } from './lib/supabase'
@@ -43,6 +42,14 @@ function Analytics() {
   return null
 }
 
+// /challenge was a second, separate version of the room game. Ads and
+// fixes now all go to /play, so old links land there instead, keeping
+// their query string so UTM attribution survives the hop.
+function ChallengeRedirect() {
+  const { search } = useLocation()
+  return <Navigate to={`/play${search}`} replace />
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -50,7 +57,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/play" element={<GamePage />} />
-        <Route path="/challenge" element={<ChallengePage />} />
+        <Route path="/challenge" element={<ChallengeRedirect />} />
       </Routes>
     </BrowserRouter>
   )

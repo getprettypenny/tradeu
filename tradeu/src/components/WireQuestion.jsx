@@ -91,7 +91,7 @@ export default function WireQuestion({ question, selectedOptionId, onSelect }) {
         <div
           className="mt-2 rounded-xl p-4 text-sm"
           style={{
-            background: isCorrect ? '#EAF7EE' : '#FCEAEA',
+            background: isCorrect ? 'var(--green-soft)' : 'var(--red-soft)',
             color: isCorrect ? 'var(--green)' : 'var(--red)',
             border: `1px solid ${isCorrect ? 'var(--green)' : 'var(--red)'}`,
           }}

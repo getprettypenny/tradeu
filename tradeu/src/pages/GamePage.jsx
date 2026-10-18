@@ -3,7 +3,7 @@ import Lesson from '../components/Lesson'
 import HomePath from '../components/HomePath'
 import SignupGate from '../components/SignupGate'
 import SignupThankYou from '../components/SignupThankYou'
-import CaptureSheet from '../components/challenge/CaptureSheet'
+import CaptureSheet from '../components/CaptureSheet'
 import { electricalBasicsLesson, adIntroLesson } from '../lessons/electricalBasics'
 import { knowYourWiresLesson } from '../lessons/knowYourWires'
 import { gfciAfciLesson } from '../lessons/gfciAfci'
@@ -57,7 +57,7 @@ export default function GamePage() {
   const [bestStreak, setBestStreak] = useState(0)
 
   // Ads link straight here. A browser that hasn't handed over a lead
-  // yet (on ANY surface -- landing page, /play, or /challenge) plays
+  // yet (on ANY surface -- landing page or /play) plays
   // the gamified 3-room intro first and only sees the home path after
   // submitting the lead form. Anyone already captured skips straight
   // to the normal path below, never forced to replay it.
@@ -190,7 +190,7 @@ export default function GamePage() {
   const frame = (children) => (
     <div
       className="min-h-screen w-full flex justify-center md:py-8 md:px-4"
-      style={{ background: '#EAE3D3' }}
+      style={{ background: 'var(--frame)' }}
     >
       <div
         className="relative w-full max-w-[430px] min-h-screen md:min-h-0 flex flex-col overflow-hidden md:rounded-[2.5rem] md:shadow-2xl md:border"

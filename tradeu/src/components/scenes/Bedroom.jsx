@@ -16,7 +16,6 @@ export const hotspots = [
     label: 'Daisy-chained power strip by the desk',
     isViolation: true,
     explanation: 'Too much plugged into one outlet is a fire risk.',
-    code: 'NEC 210.52',
     cx: 345,
     cy: 290,
   },

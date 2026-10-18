@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react'
-import { submitLead } from '../../lib/formspree'
-import { trackLead } from '../../lib/pixel'
-import { isSyncAvailable, sendMagicLink } from '../../lib/supabase'
+import { captureLead } from '../lib/leads'
 
 const TRADE_OPTIONS = [
   { value: 'electrical', label: '⚡ Electrical' },
@@ -93,31 +91,20 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, 
   const [journeyStage, setJourneyStage] = useState('')
   const [minimalEmail, setMinimalEmail] = useState('')
   const [status, setStatus] = useState('idle') // idle | submitting | error
-  const [errorMessage, setErrorMessage] = useState('')
   const [dragY, setDragY] = useState(0)
   const dragging = useRef(false)
 
   const fullValid = firstName.trim() && isValidEmail(email) && /^\d{5}$/.test(zip) && trade && journeyStage
   const minimalValid = isValidEmail(minimalEmail)
 
-  // The lead counts the moment Formspree has it. The sign-in link is a
-  // bonus on top: if Supabase can't send it (not configured, or its
-  // email rate limit), the player still gets through and Lead still
-  // fires. The previous live build blocked both on a failed link, after
-  // the email had already been collected.
   async function submit(lead) {
     setStatus('submitting')
-    setErrorMessage('')
     try {
-      await submitLead(lead)
+      await captureLead(lead)
+      onSubmitted()
     } catch {
-      setErrorMessage('Something went wrong. Mind trying again?')
       setStatus('error')
-      return
     }
-    trackLead(lead.source)
-    if (isSyncAvailable()) await sendMagicLink(lead.email).catch(() => {})
-    onSubmitted()
   }
 
   function handleFullSubmit(e) {
@@ -258,7 +245,7 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, 
             </button>
             {status === 'error' && (
               <p className="text-xs" style={{ color: 'var(--red)' }}>
-                {errorMessage}
+                Something went wrong. Mind trying again?
               </p>
             )}
 
@@ -297,7 +284,7 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, 
             </button>
             {status === 'error' && (
               <p className="text-xs" style={{ color: 'var(--red)' }}>
-                {errorMessage}
+                Something went wrong. Mind trying again?
               </p>
             )}
 

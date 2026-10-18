@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { submitLead } from '../lib/formspree'
-import { trackLead } from '../lib/pixel'
+import { captureLead } from '../lib/leads'
 
 const inputStyle = {
   background: 'var(--surface-2)',
@@ -20,8 +19,7 @@ export default function SignupGate({ onSubmitted }) {
 
     setStatus('submitting')
     try {
-      await submitLead({ name, email, interest, source: 'in-game-completion' })
-      trackLead('in-game-completion')
+      await captureLead({ name, email, interest, source: 'in-game-completion' })
       onSubmitted()
     } catch {
       setStatus('error')
@@ -31,7 +29,7 @@ export default function SignupGate({ onSubmitted }) {
   return (
     <div
       className="mx-5 mb-6 rounded-2xl p-5"
-      style={{ background: '#FFF6D6', border: '1px solid #F0D98A' }}
+      style={{ background: 'var(--surface-2)', border: '1px solid var(--yellow)' }}
     >
       <p className="text-base font-semibold mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
         🎉 You finished every lesson!

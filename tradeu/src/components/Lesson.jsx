@@ -27,7 +27,7 @@ function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit 
       <h2 className="text-xl font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
         Lesson complete!
       </h2>
-      <div className="flex items-center gap-2 text-2xl font-bold mt-1" style={{ color: '#8A6D00' }}>
+      <div className="flex items-center gap-2 text-2xl font-bold mt-1" style={{ color: 'var(--yellow)' }}>
         <span aria-hidden="true">⚡</span>
         <span>+{correct}</span>
       </div>
@@ -35,7 +35,7 @@ function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit 
         {correct}/{total} correct in {lesson.title}.
       </p>
       {bestStreak >= COMBO_SIZE && (
-        <p className="text-sm font-semibold" style={{ color: '#C99400' }}>
+        <p className="text-sm font-semibold" style={{ color: 'var(--yellow-bright)' }}>
           🔥 {bestStreak}-answer speed streak!
         </p>
       )}
@@ -483,7 +483,7 @@ export default function Lesson({
                 {allFound && (
                   <div
                     className="pop-in mt-4 rounded-xl p-4 text-sm"
-                    style={{ background: '#EAF7EE', color: 'var(--green)', border: '1px solid var(--green)' }}
+                    style={{ background: 'var(--green-soft)', color: 'var(--green)', border: '1px solid var(--green)' }}
                   >
                     🎉 {question.completeMessage}
                   </div>

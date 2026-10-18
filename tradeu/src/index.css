@@ -22,6 +22,11 @@
   --blue: #2563EB;
   --green: #16A34A;
   --red: #DC2626;
+  /* tinted backgrounds behind green/red result text, readable on the dark surfaces */
+  --green-soft: rgba(22, 163, 74, 0.16);
+  --red-soft: rgba(220, 38, 38, 0.16);
+  /* the desktop backdrop around the phone-sized game frame */
+  --frame: #040507;
 }
 
 body {
@@ -140,7 +145,7 @@ select {
   top: -6px;
   font-size: 12px;
   font-weight: 700;
-  color: #C99400;
+  color: var(--yellow-bright);
   pointer-events: none;
   white-space: nowrap;
   animation: bolt-pop 900ms ease-out forwards;

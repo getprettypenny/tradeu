@@ -18,9 +18,9 @@ export default function QuizQuestion({ question, selectedOptionId, onSelect }) {
 
            let optionStyle = { background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--ink)' }
           if (answered && isRightAnswer) {
-            optionStyle = { background: '#EAF7EE', borderColor: 'var(--green)', color: 'var(--green)' }
+            optionStyle = { background: 'var(--green-soft)', borderColor: 'var(--green)', color: 'var(--green)' }
           } else if (answered && isSelected && !isRightAnswer) {
-            optionStyle = { background: '#FCEAEA', borderColor: 'var(--red)', color: 'var(--red)' }
+            optionStyle = { background: 'var(--red-soft)', borderColor: 'var(--red)', color: 'var(--red)' }
           }
 
           return (
@@ -42,7 +42,7 @@ export default function QuizQuestion({ question, selectedOptionId, onSelect }) {
         <div
           className="mt-4 rounded-xl p-4 text-sm"
           style={{
-            background: isCorrect ? '#EAF7EE' : '#FCEAEA',
+            background: isCorrect ? 'var(--green-soft)' : 'var(--red-soft)',
             color: isCorrect ? 'var(--green)' : 'var(--red)',
             border: `1px solid ${isCorrect ? 'var(--green)' : 'var(--red)'}`,
           }}
