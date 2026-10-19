@@ -4,6 +4,7 @@ import HomePath from '../components/HomePath'
 import SignupGate from '../components/SignupGate'
 import SignupThankYou from '../components/SignupThankYou'
 import CaptureSheet from '../components/CaptureSheet'
+import ToolsTeaser from '../components/ToolsTeaser'
 import { electricalBasicsLesson, adIntroLesson } from '../lessons/electricalBasics'
 import { knowYourWiresLesson } from '../lessons/knowYourWires'
 import { gfciAfciLesson } from '../lessons/gfciAfci'
@@ -268,13 +269,16 @@ export default function GamePage() {
         bolts={bolts}
         xp={xp}
         footer={
-          allLessonsComplete ? (
-            signupSubmitted ? (
-              <SignupThankYou />
-            ) : (
-              <SignupGate onSubmitted={handleSignupSubmitted} />
-            )
-          ) : null
+          <>
+            <ToolsTeaser />
+            {allLessonsComplete ? (
+              signupSubmitted ? (
+                <SignupThankYou />
+              ) : (
+                <SignupGate onSubmitted={handleSignupSubmitted} />
+              )
+            ) : null}
+          </>
         }
       />
     ),
