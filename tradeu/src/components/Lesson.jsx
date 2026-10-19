@@ -14,7 +14,8 @@ const COMBO_BONUS_SECONDS = 10
 const HOTSPOT_HINT_ROOM_LIMIT = 3
 // Escalating help in inspect rooms, so nobody is stuck behind a locked
 // Continue button: after this long without a find, the next unfound
-// violation gets the "tap here" ring...
+// violation gets the "tap here" ring (a room can set nudgeAfterMs and
+// showMeAfterMs to change these)...
 const NUDGE_AFTER_MS = 8000
 // ...and after this long, a "Show me" button reveals it outright.
 const SHOW_ME_AFTER_MS = 15000
@@ -191,13 +192,13 @@ export default function Lesson({
   useEffect(() => {
     setHintLevel(guideActive ? 1 : 0)
     if (!started || isQuiz || allFound || timedOut) return
-    const timers = [setTimeout(() => setHintLevel(2), SHOW_ME_AFTER_MS)]
+    const timers = [setTimeout(() => setHintLevel(2), question.showMeAfterMs ?? SHOW_ME_AFTER_MS)]
     if (!guideActive) {
       timers.push(
         setTimeout(() => {
           setHintLevel((l) => Math.max(l, 1))
           onHint?.(questionIndex, 'nudge')
-        }, NUDGE_AFTER_MS),
+        }, question.nudgeAfterMs ?? NUDGE_AFTER_MS),
       )
     }
     return () => timers.forEach(clearTimeout)

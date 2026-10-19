@@ -28,6 +28,9 @@ export const electricalBasicsLesson = {
       completeMessage: 'Nice! The kitchen circuit is clean.',
       Scene: Kitchen,
       hotspots: kitchenHotspots,
+      // First room without a guide, so help arrives sooner than usual.
+      nudgeAfterMs: 4000,
+      showMeAfterMs: 10000,
     },
     {
       id: 'bedroom',
