@@ -184,6 +184,7 @@ export default function GamePage() {
   // build popped it after Room 1, interrupting players in the room where
   // most of them were already dropping off.
   function handleIntroCaptureShown() {
+    if (introStep === 'capture') return
     trackCustom('IntroCaptureShown')
     setIntroStep('capture')
   }
@@ -217,6 +218,7 @@ export default function GamePage() {
           lesson={adIntroLesson}
           showExit={false}
           autoStart
+          autoExitMs={1800}
           onExit={handleIntroCaptureShown}
           onComplete={handleComplete}
           bolts={bolts}

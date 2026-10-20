@@ -20,7 +20,17 @@ const NUDGE_AFTER_MS = 8000
 // ...and after this long, a "Show me" button reveals it outright.
 const SHOW_ME_AFTER_MS = 15000
 
-function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit }) {
+function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit, autoExitMs }) {
+  // The ad intro moves on by itself once the celebration has played:
+  // players who finished all three rooms were stopping here instead of
+  // tapping Continue through to the signup card.
+  useEffect(() => {
+    if (!autoExitMs) return
+    const timer = setTimeout(onExit, autoExitMs)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoExitMs])
+
   return (
     <div className="relative flex-1 flex flex-col items-center justify-center text-center px-8 py-10 gap-2 overflow-hidden">
       <BoltCelebration />
@@ -114,6 +124,7 @@ export default function Lesson({
   // offer the timer checkbox on). Lessons picked from the home path keep
   // the Ready screen as normal.
   autoStart = false,
+  autoExitMs,
 }) {
   const [started, setStarted] = useState(autoStart)
   const [timedMode, setTimedMode] = useState(false)
@@ -344,6 +355,7 @@ export default function Lesson({
         bestStreak={bestStreak}
         onRestart={handleRestart}
         onExit={onExit}
+        autoExitMs={autoExitMs}
       />
     )
   }
