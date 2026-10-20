@@ -2,12 +2,16 @@
 // passes `completeMessage` and `onNext`: the sheet then celebrates and
 // moves straight on, instead of "Got it" followed by a separate Continue
 // button further down the screen.
+//
+// The sheet is fixed to the screen: the game frame can be
+// taller than a short in-app browser, and an absolute sheet then put
+// "Next room" below the fold where nobody saw it.
 export default function FeedbackSheet({ hotspot, onClose, completeMessage, nextLabel, onNext }) {
   const open = Boolean(hotspot)
 
   return (
     <div
-      className={`absolute inset-0 z-20 flex items-end justify-center transition-opacity duration-200 ${
+      className={`fixed inset-0 z-20 flex items-end justify-center transition-opacity duration-200 ${
         open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
       aria-hidden={!open}
@@ -20,7 +24,7 @@ export default function FeedbackSheet({ hotspot, onClose, completeMessage, nextL
       />
 
       <div
-        className={`relative w-full rounded-t-3xl p-5 pb-7 shadow-[0_-8px_24px_rgba(0,0,0,0.12)] transition-transform duration-200 ${
+        className={`relative w-full max-w-[430px] max-h-[90dvh] overflow-y-auto rounded-t-3xl p-5 pb-7 shadow-[0_-8px_24px_rgba(0,0,0,0.12)] transition-transform duration-200 ${
           open ? 'translate-y-0' : 'translate-y-full'
         }`}
         style={{ background: 'var(--surface)', borderTop: '1px solid var(--border)' }}

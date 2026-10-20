@@ -493,7 +493,9 @@ export default function Lesson({
             )}
           </main>
 
-          <footer className="px-4 pb-6 pt-2 flex flex-col gap-2">
+          {/* Sticky so Continue and "Show me" stay on screen when the room is
+              taller than a short in-app browser. */}
+          <footer className="sticky bottom-0 z-10 px-4 pb-6 pt-2 flex flex-col gap-2" style={{ background: 'var(--bg)' }}>
             {hintLevel >= 2 && nudgeTarget && (
               <button
                 type="button"

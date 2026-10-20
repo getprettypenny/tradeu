@@ -194,7 +194,7 @@ export default function GamePage() {
       style={{ background: 'var(--frame)' }}
     >
       <div
-        className="relative w-full max-w-[430px] min-h-screen md:min-h-0 flex flex-col overflow-hidden md:rounded-[2.5rem] md:shadow-2xl md:border"
+        className="relative w-full max-w-[430px] min-h-screen md:min-h-0 flex flex-col overflow-x-clip md:overflow-hidden md:rounded-[2.5rem] md:shadow-2xl md:border"
         style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}
       >
         {children}

@@ -144,7 +144,7 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, 
 
   return (
     <div
-      className="absolute inset-0 z-30 flex items-end justify-center"
+      className="fixed inset-0 z-30 flex items-end justify-center"
       style={{
         background: 'rgba(0,0,0,0.5)',
         opacity: visible ? 1 : 0,
@@ -154,7 +154,7 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, 
       aria-hidden={!visible}
     >
       <div
-        className="relative w-full rounded-t-3xl p-5 pb-7 shadow-[0_-8px_24px_rgba(0,0,0,0.15)]"
+        className="relative w-full max-w-[430px] max-h-[90dvh] overflow-y-auto rounded-t-3xl p-5 pb-7 shadow-[0_-8px_24px_rgba(0,0,0,0.15)]"
         style={{
           background: 'var(--surface)',
           borderTop: '1px solid var(--border)',
