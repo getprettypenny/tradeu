@@ -11,13 +11,17 @@ import OldBathroom, { hotspots as oldBathroomHotspots } from '../components/scen
 export const oldHouseLesson = {
   id: 'old-house',
   title: 'Old House',
-  description: 'A 1950s house with no ground wires. What can stay, and what has to go?',
+  description:
+    "Houses from the 1950s were wired without a ground wire, the safety path behind an outlet's third hole. Learn what's old but fine, and what's actually unsafe.",
   questions: [
     {
       id: 'old-living',
       type: 'inspect',
       jobLabel: 'Job: 1950s Living Room',
-      narrative: "This 1950s house has no ground wires. Start here: tap the three-prong outlet by the chair.",
+      // Ad traffic lands here with no Ready screen, so this line has to
+      // say what the lesson is about as well as where to tap.
+      narrative:
+        "Old houses have no ground wire, so a modern-looking outlet can be the unsafe one. Start here: tap the three-prong outlet by the chair.",
       dailyNarrative: 'This 1950s house has no ground wires. 1 mistake is hiding in here.',
       completeMessage: "Nailed it! Old houses play by slightly different rules. You're catching on.",
       guideHotspotId: 'old-living-three-prong',

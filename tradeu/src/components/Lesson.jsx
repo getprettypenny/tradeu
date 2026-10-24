@@ -71,11 +71,10 @@ function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit,
 }
 
 // Every lesson -- room-inspection or multiple-choice alike -- runs the
-// same shape: a "Ready?" gate, then plays untimed by default. Timing
-// is opt-in (a checkbox on the Ready screen) for people who want the
-// bonus-reward challenge; real usage showed cold first-time visitors
-// hitting a 100% timeout rate on the very first room, so pressure is
-// no longer forced on anyone by default. When timing is on, each
+// same shape: a "Ready?" gate that says what the lesson teaches, then
+// plays untimed. Real usage showed cold first-time visitors hitting a
+// 100% timeout rate on the very first room, and the opt-in timer
+// checkbox read as clutter, so it's gone. When timing is on, each
 // question/scene gets 25 seconds, and running out only costs that one
 // item (found hotspots so far in the room, or an unanswered question)
 // -- it never throws out progress on earlier items in the lesson.
@@ -130,7 +129,9 @@ export default function Lesson({
   autoExitMs,
 }) {
   const [started, setStarted] = useState(autoStart)
-  const [timedMode, setTimedMode] = useState(false)
+  // The opt-in timer checkbox is gone from the Ready screen, so every
+  // lesson plays untimed; the timed code paths below stay dormant.
+  const timedMode = false
   const [questionIndex, setQuestionIndex] = useState(0)
   const [foundIds, setFoundIds] = useState([])
   const [activeTap, setActiveTap] = useState(null)
@@ -385,20 +386,11 @@ export default function Lesson({
           <h2 className="text-xl font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             Ready?
           </h2>
-          <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
-            Play at your own pace, or add a timer for bonus rewards.
-          </p>
-          <label
-            className="flex items-center gap-2 text-sm"
-            style={{ color: 'var(--ink-2)', cursor: 'pointer' }}
-          >
-            <input
-              type="checkbox"
-              checked={timedMode}
-              onChange={(e) => setTimedMode(e.target.checked)}
-            />
-            ⏱ Time each {isQuiz ? 'question' : 'room'} for bonus rewards
-          </label>
+          {lesson.description && (
+            <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
+              {lesson.description}
+            </p>
+          )}
           <button
             type="button"
             onClick={() => {
