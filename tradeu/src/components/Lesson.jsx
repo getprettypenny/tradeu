@@ -70,11 +70,11 @@ function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit,
   )
 }
 
-// Every lesson -- room-inspection or multiple-choice alike -- runs the
-// same shape: a "Ready?" gate that says what the lesson teaches, then
-// plays untimed. Real usage showed cold first-time visitors hitting a
-// 100% timeout rate on the very first room, and the opt-in timer
-// checkbox read as clutter, so it's gone. When timing is on, each
+// Every lesson -- room-inspection or multiple-choice alike -- drops
+// straight into its first item and plays untimed. There used to be a
+// "Ready?" gate with an opt-in timer: ~99.5% of ad visitors never
+// tapped past it, and cold first-timers hit a 100% timeout rate in
+// timed mode, so both are gone. When timing is on, each
 // question/scene gets 25 seconds, and running out only costs that one
 // item (found hotspots so far in the room, or an unanswered question)
 // -- it never throws out progress on earlier items in the lesson.
@@ -119,18 +119,10 @@ export default function Lesson({
   onFind,
   onHint,
   onSheetClosed,
-  // Ad traffic lands straight on /play with intent already spent getting
-  // here -- real funnel data showed ~99.5% of visitors never tapped past
-  // the Ready screen, so the intro run skips it entirely and drops
-  // straight into room 1 (always untimed; there's no screen left to
-  // offer the timer checkbox on). Lessons picked from the home path keep
-  // the Ready screen as normal.
-  autoStart = false,
   autoExitMs,
 }) {
-  const [started, setStarted] = useState(autoStart)
-  // The opt-in timer checkbox is gone from the Ready screen, so every
-  // lesson plays untimed; the timed code paths below stay dormant.
+  // The opt-in timer is gone, so every lesson plays untimed; the timed
+  // code paths below stay dormant.
   const timedMode = false
   const [questionIndex, setQuestionIndex] = useState(0)
   const [foundIds, setFoundIds] = useState([])
@@ -147,10 +139,9 @@ export default function Lesson({
   const [hasTapped, setHasTapped] = useState(false)
   const [missReported, setMissReported] = useState(false)
 
-  // Mirrors what tapping "Start" would have reported, since autoStart
-  // skips that button entirely.
+  // Reported on mount: there's no Start button any more.
   useEffect(() => {
-    if (autoStart) onStart?.(false)
+    onStart?.(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -158,19 +149,18 @@ export default function Lesson({
   const isQuiz = question.type === 'quiz'
 
   // Counts this room against the lifetime total the first time it's
-  // actually shown (once started, and only for inspect-type rooms --
+  // actually shown (only for inspect-type rooms --
   // quiz screens don't have hotspots to hint at).
   useEffect(() => {
-    if (!started || isQuiz) return
+    if (isQuiz) return
     setShowHotspotHint(loadRoomsSeen() < HOTSPOT_HINT_ROOM_LIMIT)
     recordRoomSeen()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, questionIndex])
+  }, [questionIndex])
   useEffect(() => {
-    if (!started) return
     onItemStart?.(questionIndex, lesson.questions.length)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, questionIndex])
+  }, [questionIndex])
 
   // Per-room, per-attempt flags behind the once-per-room events.
   useEffect(() => {
@@ -206,7 +196,7 @@ export default function Lesson({
   // nothing about the player being stuck.
   useEffect(() => {
     setHintLevel(guideActive ? 1 : 0)
-    if (!started || isQuiz || allFound || timedOut) return
+    if (isQuiz || allFound || timedOut) return
     const timers = [setTimeout(() => setHintLevel(2), question.showMeAfterMs ?? SHOW_ME_AFTER_MS)]
     if (!guideActive) {
       timers.push(
@@ -218,7 +208,7 @@ export default function Lesson({
     }
     return () => timers.forEach(clearTimeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, questionIndex, retryTick, foundViolations, allFound, timedOut])
+  }, [questionIndex, retryTick, foundViolations, allFound, timedOut])
   const currentRatio = isQuiz
     ? selectedOptionId !== null
       ? 1
@@ -238,7 +228,7 @@ export default function Lesson({
   // reading the feedback before clicking Continue. Doesn't run at all
   // in untimed mode.
   useEffect(() => {
-    if (!timedMode || !started || complete || timedOut || canContinue) return
+    if (!timedMode || complete || timedOut || canContinue) return
     if (timeLeft <= 0) {
       playTimeout()
       setTimedOut(true)
@@ -249,7 +239,7 @@ export default function Lesson({
     const id = setTimeout(() => setTimeLeft((t) => t - 1), 1000)
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, complete, timedOut, canContinue, timeLeft])
+  }, [complete, timedOut, canContinue, timeLeft])
 
   function registerCorrect() {
     onEarnBolt?.()
@@ -341,7 +331,6 @@ export default function Lesson({
   }
 
   function handleRestart() {
-    setStarted(false)
     setQuestionIndex(0)
     setFoundIds([])
     setRevealedIds([])
@@ -364,46 +353,6 @@ export default function Lesson({
         onExit={onExit}
         autoExitMs={autoExitMs}
       />
-    )
-  }
-
-  if (!started) {
-    return (
-      <>
-        <LessonProgressBar
-          questionCount={lesson.questions.length}
-          questionIndex={0}
-          currentRatio={0}
-          onExit={onExit}
-          showExit={showExit}
-          bolts={bolts}
-          boltPulse={boltPulse}
-        />
-        <div className="flex-1 flex flex-col items-center justify-center text-center px-8 gap-3">
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--ink-3)' }}>
-            {lesson.title}
-          </p>
-          <h2 className="text-xl font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            Ready?
-          </h2>
-          {lesson.description && (
-            <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
-              {lesson.description}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              onStart?.(timedMode)
-              setStarted(true)
-            }}
-            className="mt-2 w-full rounded-xl py-3 text-sm font-semibold"
-            style={{ background: 'var(--yellow)', color: '#090b0e' }}
-          >
-            Start
-          </button>
-        </div>
-      </>
     )
   }
 

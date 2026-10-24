@@ -6,6 +6,7 @@ import SignupThankYou from '../components/SignupThankYou'
 import CaptureSheet from '../components/CaptureSheet'
 import ToolsTeaser from '../components/ToolsTeaser'
 import DailyCard from '../components/DailyCard'
+import JobWelcome from '../components/JobWelcome'
 import { electricalBasicsLesson, adIntroLesson } from '../lessons/electricalBasics'
 import { oldHouseLesson } from '../lessons/oldHouse'
 import { dailyLesson } from '../lessons/daily'
@@ -25,6 +26,8 @@ import {
   loadDailyResult,
   saveDailyResult,
   loadIntroVariant,
+  loadPersona,
+  savePersona,
   todayKey,
 } from '../lib/progress'
 import { trackCustom } from '../lib/pixel'
@@ -83,6 +86,14 @@ export default function GamePage() {
   const introLesson = introVariant === 'old-house' ? oldHouseLesson : adIntroLesson
   const introEvent = (name, params) => trackCustom(introVariant === 'old-house' ? `OH${name}` : name, params)
   const [introScore, setIntroScore] = useState(null)
+  // The intro opens on a "you got the job" welcome; picking who you are
+  // (IntroPersona) starts Room 1. Skipped once a pick is saved.
+  const [persona, setPersona] = useState(() => loadPersona())
+  function handlePersonaPick(picked) {
+    savePersona(picked)
+    setPersona(picked)
+    introEvent('IntroPersona', { persona: picked })
+  }
   const [introStep, setIntroStep] = useState(() => {
     const done = loadLeadCaptured() || loadCompletedLessonIds().some((id) => id === 'electrical-basics' || id === 'old-house')
     return done ? 'done' : 'game'
@@ -259,13 +270,22 @@ export default function GamePage() {
     // own LessonComplete screen) while the capture sheet slides up over
     // it, same as ChallengePage keeps its results screen visible behind
     // the sheet rather than cutting to an empty frame.
+    if (!persona) {
+      return frame(
+        <JobWelcome
+          variant={introVariant}
+          Scene={introLesson.questions[0].Scene}
+          onShown={() => introEvent('IntroWelcomeShown')}
+          onPick={handlePersonaPick}
+        />,
+      )
+    }
     return frame(
       <>
         <Lesson
           key="intro"
           lesson={introLesson}
           showExit={false}
-          autoStart
           autoExitMs={1800}
           onExit={handleIntroCaptureShown}
           onComplete={(lessonId, score) => {
@@ -295,6 +315,7 @@ export default function GamePage() {
           onSkip={handleIntroCaptureSkipped}
           score={introScore}
           introVariant={introVariant}
+          persona={persona}
         />
       </>,
     )
@@ -305,7 +326,6 @@ export default function GamePage() {
       <Lesson
         key={`daily-${today}`}
         lesson={daily}
-        autoStart
         onExit={() => setDailyOpen(false)}
         onComplete={handleDailyComplete}
         bolts={bolts}

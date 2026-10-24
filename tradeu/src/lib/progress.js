@@ -276,3 +276,23 @@ export function loadIntroVariant() {
     return 'modern'
   }
 }
+
+// Who the player said they are on the intro's welcome screen: 'diy',
+// 'hobby', 'student', or 'skip'. Null until they've picked.
+const PERSONA_KEY = 'tradeu:persona'
+
+export function loadPersona() {
+  try {
+    return localStorage.getItem(PERSONA_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function savePersona(persona) {
+  try {
+    localStorage.setItem(PERSONA_KEY, persona)
+  } catch {
+    // storage blocked: the welcome just shows again next visit
+  }
+}

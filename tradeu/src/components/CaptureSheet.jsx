@@ -32,7 +32,7 @@ function Headline({ score }) {
 // The pitch is the trade-program match, because that's what a lead is
 // worth to a school: email plus ZIP, nothing else. The earlier "Don't
 // lose your bolts" account pitch converted 1 of 15 players who saw it.
-export default function CaptureSheet({ visible, onSubmitted, onSkip, score, introVariant }) {
+export default function CaptureSheet({ visible, onSubmitted, onSkip, score, introVariant, persona }) {
   const [email, setEmail] = useState('')
   const [zip, setZip] = useState('')
   const [status, setStatus] = useState('idle') // idle | submitting | error
@@ -53,6 +53,7 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, score, intr
         score: score ? `${score.correct}/${score.total}` : '',
         source: 'program-match',
         intro: introVariant ?? '',
+        persona: persona ?? '',
       })
       onSubmitted()
     } catch {
