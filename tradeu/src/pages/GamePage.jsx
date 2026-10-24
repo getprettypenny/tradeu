@@ -6,7 +6,6 @@ import SignupThankYou from '../components/SignupThankYou'
 import CaptureSheet from '../components/CaptureSheet'
 import ToolsTeaser from '../components/ToolsTeaser'
 import DailyCard from '../components/DailyCard'
-import JobWelcome from '../components/JobWelcome'
 import { electricalBasicsLesson, adIntroLesson } from '../lessons/electricalBasics'
 import { oldHouseLesson } from '../lessons/oldHouse'
 import { dailyLesson } from '../lessons/daily'
@@ -44,6 +43,25 @@ const comingSoonNodes = Array.from({ length: COMING_SOON_COUNT }, (_, i) => ({
   completed: false,
   comingSoon: true,
 }))
+
+// The intro's first room doubles as the welcome: ad visitors land
+// straight in it, so its header and opening line set up the "first
+// job" story instead of a separate screen in front of the game.
+const FIRST_JOB = {
+  modern: {
+    jobLabel: 'Day 1 on the job: Bathroom',
+    narrative: 'You just landed your first electrical job! Check your work. Start here: tap the outlet next to the sink.',
+  },
+  'old-house': {
+    jobLabel: 'Day 1 on the job: 1950s House',
+    narrative: 'Your first electrical job: an old house with no ground wires. Start here: tap the three-prong outlet by the chair.',
+  },
+}
+
+function firstJob(lesson, variant) {
+  const [first, ...rest] = lesson.questions
+  return { ...lesson, questions: [{ ...first, ...FIRST_JOB[variant] }, ...rest] }
+}
 
 export default function GamePage() {
   const [selectedLessonId, setSelectedLessonId] = useState(null)
@@ -83,11 +101,12 @@ export default function GamePage() {
   // (OHIntroStart, OHIntroRoom1Started, ...) so the two funnels sit side
   // by side in Events Manager; the modern names are unchanged.
   const [introVariant] = useState(() => loadIntroVariant())
-  const introLesson = introVariant === 'old-house' ? oldHouseLesson : adIntroLesson
+  const introLesson = firstJob(introVariant === 'old-house' ? oldHouseLesson : adIntroLesson, introVariant)
   const introEvent = (name, params) => trackCustom(introVariant === 'old-house' ? `OH${name}` : name, params)
   const [introScore, setIntroScore] = useState(null)
-  // The intro opens on a "you got the job" welcome; picking who you are
-  // (IntroPersona) starts Room 1. Skipped once a pick is saved.
+  // Who they are (DIY, hobby, studying) is an optional tap on the
+  // signup card, not a gate before Room 1: any screen in front of the
+  // game costs ad visitors.
   const [persona, setPersona] = useState(() => loadPersona())
   function handlePersonaPick(picked) {
     savePersona(picked)
@@ -270,16 +289,6 @@ export default function GamePage() {
     // own LessonComplete screen) while the capture sheet slides up over
     // it, same as ChallengePage keeps its results screen visible behind
     // the sheet rather than cutting to an empty frame.
-    if (!persona) {
-      return frame(
-        <JobWelcome
-          variant={introVariant}
-          Scene={introLesson.questions[0].Scene}
-          onShown={() => introEvent('IntroWelcomeShown')}
-          onPick={handlePersonaPick}
-        />,
-      )
-    }
     return frame(
       <>
         <Lesson
@@ -316,6 +325,7 @@ export default function GamePage() {
           score={introScore}
           introVariant={introVariant}
           persona={persona}
+          onPersona={handlePersonaPick}
         />
       </>,
     )

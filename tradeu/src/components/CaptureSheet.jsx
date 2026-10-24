@@ -16,6 +16,12 @@ function isValidEmail(email) {
 // then does captureLead also send a sign-in link.
 const ACCOUNTS_ON = isSyncAvailable()
 
+const PERSONAS = [
+  { id: 'diy', label: '🔨 DIY at home' },
+  { id: 'hobby', label: '🔌 Hobby' },
+  { id: 'student', label: '📚 Studying to be an electrician' },
+]
+
 // The headline uses the score they just earned, so the ask feels like a
 // result rather than a toll gate.
 function Headline({ score }) {
@@ -32,7 +38,7 @@ function Headline({ score }) {
 // The pitch is the trade-program match, because that's what a lead is
 // worth to a school: email plus ZIP, nothing else. The earlier "Don't
 // lose your bolts" account pitch converted 1 of 15 players who saw it.
-export default function CaptureSheet({ visible, onSubmitted, onSkip, score, introVariant, persona }) {
+export default function CaptureSheet({ visible, onSubmitted, onSkip, score, introVariant, persona, onPersona }) {
   const [email, setEmail] = useState('')
   const [zip, setZip] = useState('')
   const [status, setStatus] = useState('idle') // idle | submitting | error
@@ -119,6 +125,30 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, score, intr
           <p className="text-sm mb-1" style={{ color: 'var(--ink-2)' }}>
             You might be a natural. Get matched with electrician training programs near you. It's free.
           </p>
+          {onPersona && (
+            <div className="mb-1">
+              <p className="text-xs font-semibold mb-1.5" style={{ color: 'var(--ink-3)' }}>
+                What brings you here? (optional)
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {PERSONAS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => onPersona(p.id)}
+                    className="rounded-full px-3 py-1.5 text-xs font-semibold"
+                    style={
+                      persona === p.id
+                        ? { background: 'var(--yellow)', color: '#090b0e', border: '1px solid var(--yellow)' }
+                        : { background: 'var(--surface-2)', color: 'var(--ink-2)', border: '1px solid var(--border)' }
+                    }
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <input
             required
             type="email"
