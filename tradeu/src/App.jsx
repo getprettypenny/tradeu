@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import LandingPage from './pages/LandingPage'
 import GamePage from './pages/GamePage'
 import ToolsPage from './pages/ToolsPage'
+import PrivacyPage from './pages/PrivacyPage'
 import { initPixel, trackPageView } from './lib/pixel'
 import { captureUtmParams } from './lib/utm'
 import { isSyncAvailable, restoreProgress, supabase, syncLocalProgress } from './lib/supabase'
@@ -60,6 +61,7 @@ function App() {
         <Route path="/play" element={<GamePage />} />
         <Route path="/challenge" element={<ChallengeRedirect />} />
         <Route path="/tools" element={<ToolsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
       </Routes>
     </BrowserRouter>
   )

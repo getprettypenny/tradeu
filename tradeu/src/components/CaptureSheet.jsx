@@ -157,7 +157,10 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, score }) {
           )}
           <p className="text-[11px] leading-snug" style={{ color: 'var(--ink-3)' }}>
             By tapping, you agree we can share your email and ZIP with training programs near you.
-            {ACCOUNTS_ON && ' We’ll also email you a link that saves your game progress.'}
+            {ACCOUNTS_ON && ' We’ll also email you a link that saves your game progress.'}{' '}
+            <a href="/privacy" target="_blank" rel="noopener" className="underline">
+              Privacy policy
+            </a>
           </p>
         </form>
       </div>

@@ -193,7 +193,9 @@ export default function LandingPage() {
       <footer>
         <div className="footer-inner">
           <div className="footer-logo">⚡ TRADEUNI</div>
-          <div className="footer-r">Built in Santa Monica, CA · © 2026</div>
+          <div className="footer-r">
+            Built in Santa Monica, CA · © 2026 · <a href="/privacy">Privacy</a>
+          </div>
         </div>
       </footer>
     </div>
