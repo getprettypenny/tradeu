@@ -2,20 +2,6 @@ import { useRef, useState } from 'react'
 import { captureLead } from '../lib/leads'
 import { isSyncAvailable } from '../lib/supabase'
 
-const TRADE_OPTIONS = [
-  { value: 'electrical', label: '⚡ Electrical' },
-  { value: 'plumbing', label: '🔧 Plumbing' },
-  { value: 'hvac', label: '❄️ HVAC' },
-  { value: 'not-sure', label: 'Not sure' },
-]
-
-const JOURNEY_OPTIONS = [
-  { value: 'exploring', label: 'Just exploring' },
-  { value: 'switching', label: 'Thinking about switching' },
-  { value: 'in-program', label: 'Already in a program' },
-  { value: 'ready', label: 'Ready to apply' },
-]
-
 const inputStyle = {
   background: 'var(--surface-2)',
   border: '1px solid var(--border)',
@@ -26,59 +12,16 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
-// Three retention hooks borrowed from Duolingo/mobile-game onboarding,
-// shown above the form itself: loss aversion (bolts + streak they'd be
-// walking away from), and a curiosity-gap preview of what's still
-// locked. Shared between both form modes so the pitch doesn't change
-// depending on which one someone's looking at.
-// Accounts only exist when Supabase is configured in the build. Without
-// it, the pitch is new rooms by email, and it never promises an account
-// that won't arrive (progress stays saved on this device either way).
+// Accounts only exist when Supabase is configured in the build; only
+// then does captureLead also send a sign-in link.
 const ACCOUNTS_ON = isSyncAvailable()
-const SUBMIT_LABEL = ACCOUNTS_ON ? 'Create My Account' : 'Send Me New Rooms'
 
-function StatsRecap({ bolts, streakDays, nextLessons }) {
-  return (
-    <>
-      <div className="flex items-center gap-3 mb-1">
-        <div className="flex items-center gap-1 text-lg font-bold" style={{ color: 'var(--yellow)' }}>
-          <span aria-hidden="true">⚡</span>
-          <span>{bolts}</span>
-        </div>
-        {streakDays > 0 && (
-          <div className="flex items-center gap-1 text-sm font-semibold" style={{ color: 'var(--yellow-bright)' }}>
-            <span aria-hidden="true">🔥</span>
-            <span>{streakDays}-day streak</span>
-          </div>
-        )}
-      </div>
-      <h3 className="text-base font-semibold mb-0.5" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-        {ACCOUNTS_ON ? "Don't lose your bolts" : 'Want more rooms?'}
-      </h3>
-      <p className="text-sm mb-2" style={{ color: 'var(--ink-2)' }}>
-        {ACCOUNTS_ON
-          ? `Make a free account so your ${bolts} bolts${streakDays > 0 ? ' and streak' : ''} are saved, and keep playing.`
-          : `Drop your email and we'll send new rooms as they come out. Your ${bolts} bolts stay saved on this device.`}
-      </p>
-      {nextLessons.length > 0 && (
-        <div className="flex gap-2 mb-2">
-          {nextLessons.map((l) => (
-            <div
-              key={l.id}
-              className="flex-1 rounded-xl p-2.5 text-xs"
-              style={{ background: 'var(--surface-2)', border: '1px dashed var(--border)', color: 'var(--ink-2)' }}
-            >
-              <div className="flex items-center gap-1 font-semibold mb-0.5" style={{ color: 'var(--ink)' }}>
-                <span aria-hidden="true">🔒</span>
-                <span>{l.title}</span>
-              </div>
-              <p>{l.description}</p>
-            </div>
-          ))}
-        </div>
-      )}
-    </>
-  )
+// The headline uses the score they just earned, so the ask feels like a
+// result rather than a toll gate.
+function Headline({ score }) {
+  if (!score?.correct) return 'You inspected all 3 rooms. 🔥'
+  if (score.correct === score.total) return `You found all ${score.total} violations. 🔥`
+  return `You found ${score.correct} of ${score.total} violations.`
 }
 
 // Bottom sheet with no close button: backdrop tap does nothing and
@@ -86,48 +29,35 @@ function StatsRecap({ bolts, streakDays, nextLessons }) {
 // an email is the "Keep playing" link, shown when the caller passes
 // onSkip.
 //
-// Defaults to the minimal (email-only) form, not the full one: real ad
-// traffic was converting at 0% with the 5-field form as the first
-// thing shown. Lowest-friction ask goes first now, with the fuller
-// form as an opt-in upgrade for people willing to give more, not the
-// other way around.
-export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, streakDays = 0, nextLessons = [] }) {
-  const [mode, setMode] = useState('minimal') // minimal | full
-  const [firstName, setFirstName] = useState('')
+// The pitch is the trade-program match, because that's what a lead is
+// worth to a school: email plus ZIP, nothing else. The earlier "Don't
+// lose your bolts" account pitch converted 1 of 15 players who saw it.
+export default function CaptureSheet({ visible, onSubmitted, onSkip, score }) {
   const [email, setEmail] = useState('')
   const [zip, setZip] = useState('')
-  const [trade, setTrade] = useState('')
-  const [journeyStage, setJourneyStage] = useState('')
-  const [minimalEmail, setMinimalEmail] = useState('')
   const [status, setStatus] = useState('idle') // idle | submitting | error
   const [dragY, setDragY] = useState(0)
   const dragging = useRef(false)
 
-  const fullValid = firstName.trim() && isValidEmail(email) && /^\d{5}$/.test(zip) && trade && journeyStage
-  const minimalValid = isValidEmail(minimalEmail)
+  const valid = isValidEmail(email) && /^\d{5}$/.test(zip)
 
-  async function submit(lead) {
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (!valid) return
     setStatus('submitting')
     try {
-      await captureLead(lead)
+      await captureLead({
+        email,
+        zip,
+        trade: 'electrical',
+        score: score ? `${score.correct}/${score.total}` : '',
+        source: 'program-match',
+      })
       onSubmitted()
     } catch {
       setStatus('error')
     }
   }
-
-  function handleFullSubmit(e) {
-    e.preventDefault()
-    if (!fullValid) return
-    submit({ firstName, email, zip, trade, journeyStage, source: 'full' })
-  }
-
-  function handleMinimalSubmit(e) {
-    e.preventDefault()
-    if (!minimalValid) return
-    submit({ email: minimalEmail, source: 'minimal' })
-  }
-
 
   function handlePointerDown(e) {
     dragging.current = { startY: e.clientY }
@@ -180,133 +110,56 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, bolts = 0, 
           </button>
         )}
 
-        {mode === 'full' ? (
-          <form onSubmit={handleFullSubmit} className="flex flex-col gap-2.5">
-            <StatsRecap bolts={bolts} streakDays={streakDays} nextLessons={nextLessons} />
-
-            <input
-              required
-              placeholder="First name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
-              style={inputStyle}
-            />
-            <input
-              required
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
-              style={inputStyle}
-            />
-            <input
-              required
-              placeholder="Zip code"
-              maxLength={5}
-              inputMode="numeric"
-              value={zip}
-              onChange={(e) => setZip(e.target.value.replace(/\D/g, ''))}
-              className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
-              style={inputStyle}
-            />
-            <select
-              required
-              value={trade}
-              onChange={(e) => setTrade(e.target.value)}
-              className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
-              style={inputStyle}
-            >
-              <option value="">Trade interest…</option>
-              {TRADE_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            <select
-              required
-              value={journeyStage}
-              onChange={(e) => setJourneyStage(e.target.value)}
-              className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
-              style={inputStyle}
-            >
-              <option value="">Where are you at?…</option>
-              {JOURNEY_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="submit"
-              disabled={!fullValid || status === 'submitting'}
-              className="rounded-xl py-2.5 text-sm font-bold mt-1"
-              style={{
-                background: 'var(--yellow)',
-                color: '#090b0e',
-                opacity: !fullValid || status === 'submitting' ? 0.6 : 1,
-              }}
-            >
-              {status === 'submitting' ? 'Sending…' : SUBMIT_LABEL}
-            </button>
-            {status === 'error' && (
-              <p className="text-xs" style={{ color: 'var(--red)' }}>
-                Something went wrong. Mind trying again?
-              </p>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setMode('minimal')}
-              className="text-xs font-semibold mt-1 text-center"
-              style={{ color: 'var(--ink-2)' }}
-            >
-              ← Just save my email instead
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleMinimalSubmit} className="flex flex-col gap-2.5">
-            <StatsRecap bolts={bolts} streakDays={streakDays} nextLessons={nextLessons} />
-            <input
-              required
-              type="email"
-              placeholder="Email"
-              value={minimalEmail}
-              onChange={(e) => setMinimalEmail(e.target.value)}
-              className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
-              style={inputStyle}
-            />
-            <button
-              type="submit"
-              disabled={!minimalValid || status === 'submitting'}
-              className="rounded-xl py-2.5 text-sm font-bold mt-1"
-              style={{
-                background: 'var(--yellow)',
-                color: '#090b0e',
-                opacity: !minimalValid || status === 'submitting' ? 0.6 : 1,
-              }}
-            >
-              {status === 'submitting' ? 'Sending…' : SUBMIT_LABEL}
-            </button>
-            {status === 'error' && (
-              <p className="text-xs" style={{ color: 'var(--red)' }}>
-                Something went wrong. Mind trying again?
-              </p>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setMode('full')}
-              className="text-xs font-semibold mt-1 text-center"
-              style={{ color: 'var(--ink-2)' }}
-            >
-              Want to be matched with a trade program near you? →
-            </button>
-          </form>
-        )}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
+          <h3 className="text-lg font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            <Headline score={score} />
+          </h3>
+          <p className="text-sm mb-1" style={{ color: 'var(--ink-2)' }}>
+            You might be a natural. Get matched with electrician training programs near you. It's free.
+          </p>
+          <input
+            required
+            type="email"
+            autoComplete="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
+            style={inputStyle}
+          />
+          <input
+            required
+            placeholder="ZIP code"
+            autoComplete="postal-code"
+            maxLength={5}
+            inputMode="numeric"
+            value={zip}
+            onChange={(e) => setZip(e.target.value.replace(/\D/g, ''))}
+            className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
+            style={inputStyle}
+          />
+          <button
+            type="submit"
+            disabled={!valid || status === 'submitting'}
+            className="rounded-xl py-3 text-sm font-bold mt-1"
+            style={{
+              background: 'var(--yellow)',
+              color: '#090b0e',
+              opacity: !valid || status === 'submitting' ? 0.6 : 1,
+            }}
+          >
+            {status === 'submitting' ? 'Sending…' : 'Match me with programs'}
+          </button>
+          {status === 'error' && (
+            <p className="text-xs" style={{ color: 'var(--red)' }}>
+              Something went wrong. Mind trying again?
+            </p>
+          )}
+          <p className="text-[11px] leading-snug" style={{ color: 'var(--ink-3)' }}>
+            By tapping, you agree we can share your email and ZIP with training programs near you.
+            {ACCOUNTS_ON && ' We’ll also email you a link that saves your game progress.'}
+          </p>
+        </form>
       </div>
     </div>
   )

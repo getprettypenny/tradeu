@@ -46,7 +46,7 @@ export default function GamePage() {
   // Daily play streak (consecutive calendar days), shown in the capture
   // sheet as a loss-aversion hook -- distinct from `streak`/`bestStreak`
   // below, which is the in-session speed-combo streak.
-  const [streakDays, setStreakDays] = useState(() => loadStreak())
+  const [, setStreakDays] = useState(() => loadStreak())
 
   // The speed-combo streak spans whichever lessons get played in one
   // visit -- no single lesson has 10 scoreable items on its own
@@ -62,6 +62,7 @@ export default function GamePage() {
   // the gamified 3-room intro first and only sees the home path after
   // submitting the lead form. Anyone already captured skips straight
   // to the normal path below, never forced to replay it.
+  const [introScore, setIntroScore] = useState(null)
   const [introStep, setIntroStep] = useState(() => (loadLeadCaptured() ? 'done' : 'game')) // game | capture | done
 
   const selectedLesson = lessons.find((l) => l.id === selectedLessonId) ?? null
@@ -171,6 +172,9 @@ export default function GamePage() {
   function handleIntroHint(index, kind) {
     trackCustom(`IntroRoom${index + 1}${kind === 'show-me' ? 'ShowMe' : 'Nudge'}`)
   }
+  function handleIntroSheetClosed(index) {
+    trackCustom(`IntroRoom${index + 1}SheetClosed`)
+  }
   function handleIntroTimeout(index) {
     trackCustom('IntroTimeout', { room: index + 1 })
   }
@@ -220,7 +224,10 @@ export default function GamePage() {
           autoStart
           autoExitMs={1800}
           onExit={handleIntroCaptureShown}
-          onComplete={handleComplete}
+          onComplete={(lessonId, score) => {
+            handleComplete(lessonId)
+            setIntroScore(score)
+          }}
           bolts={bolts}
           boltPulse={boltPulse}
           onEarnBolt={handleEarnBolt}
@@ -236,14 +243,13 @@ export default function GamePage() {
           onFirstTap={handleIntroFirstTap}
           onFind={handleIntroFind}
           onHint={handleIntroHint}
+          onSheetClosed={handleIntroSheetClosed}
         />
         <CaptureSheet
           visible={introStep === 'capture'}
           onSubmitted={handleIntroLeadSubmitted}
           onSkip={handleIntroCaptureSkipped}
-          bolts={bolts}
-          streakDays={streakDays}
-          nextLessons={lessons.slice(1)}
+          score={introScore}
         />
       </>,
     )

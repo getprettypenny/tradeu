@@ -114,9 +114,12 @@ export default function Lesson({
   // got stuck. onFind gets (index, found, total, revealed) where
   // `revealed` means "Show me" gave it away; onHint gets (index, kind)
   // with kind 'nudge' (idle ring shown) or 'show-me' (button tapped).
+  // onSheetClosed(index) fires when the room-clearing explanation is
+  // dismissed without its Next room button.
   onFirstTap,
   onFind,
   onHint,
+  onSheetClosed,
   // Ad traffic lands straight on /play with intent already spent getting
   // here -- real funnel data showed ~99.5% of visitors never tapped past
   // the Ready screen, so the intro run skips it entirely and drops
@@ -322,7 +325,10 @@ export default function Lesson({
     if (isLastQuestion) {
       setResults(nextResults)
       setComplete(true)
-      onComplete?.(lesson.id)
+      onComplete?.(lesson.id, {
+        correct: nextResults.reduce((sum, r) => sum + r.correct, 0),
+        total: nextResults.reduce((sum, r) => sum + r.total, 0),
+      })
       return
     }
 
@@ -536,7 +542,10 @@ export default function Lesson({
           {!isQuiz && (
             <FeedbackSheet
               hotspot={activeTap}
-              onClose={() => setActiveTap(null)}
+              onClose={() => {
+                if (allFound) onSheetClosed?.(questionIndex)
+                setActiveTap(null)
+              }}
               completeMessage={allFound ? question.completeMessage : null}
               nextLabel={isLastQuestion ? 'Finish lesson' : 'Next room →'}
               onNext={
