@@ -114,19 +114,26 @@ export function recordRoomSeen() {
 }
 
 // Daily play streak, Duolingo-style: consecutive calendar days with at
-// least one completed quiz. Playing again the same day doesn't add to
-// it; missing a day resets it to 1. Dates are stored as plain
-// YYYY-MM-DD strings (local calendar day, not a timestamp) so the
-// comparison is just string/day-count math, no timezone-aware parsing.
+// least one completed lesson or Daily Inspection. Playing again the same
+// day doesn't add to it. Dates are stored as plain YYYY-MM-DD strings
+// (local calendar day, not a timestamp) so the comparison is just
+// string/day-count math, no timezone-aware parsing.
+//
+// Streak freezes: everyone starts with one, and every 7th streak day
+// earns another (max 2). Missed days are covered by freezes when there
+// are enough of them; otherwise the streak starts over at 1.
 const STREAK_KEY = 'tradeu:streak'
 const LAST_PLAYED_KEY = 'tradeu:last-played-date'
+const FREEZES_KEY = 'tradeu:streak-freezes'
+const PLAYED_DAYS_KEY = 'tradeu:played-days'
+const MAX_FREEZES = 2
+const FREEZE_EVERY = 7
 
-function todayKey() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export function todayKey(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-function daysBetween(a, b) {
+export function daysBetween(a, b) {
   const msPerDay = 24 * 60 * 60 * 1000
   return Math.round((new Date(b) - new Date(a)) / msPerDay)
 }
@@ -140,28 +147,132 @@ export function loadStreak() {
   }
 }
 
-// Call once per completed quiz. Returns the up-to-date streak count.
+function loadFreezes() {
+  try {
+    const raw = localStorage.getItem(FREEZES_KEY)
+    if (raw === null) return 1
+    const n = Number(raw)
+    return Number.isFinite(n) && n >= 0 ? Math.min(n, MAX_FREEZES) : 1
+  } catch {
+    return 1
+  }
+}
+
+function loadPlayedDays() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PLAYED_DAYS_KEY) || '[]')
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
 export function recordPlaySession() {
   try {
     const today = todayKey()
     const lastPlayed = localStorage.getItem(LAST_PLAYED_KEY)
     const prevStreak = loadStreak()
+    let freezes = loadFreezes()
 
     let nextStreak
     if (!lastPlayed) {
       nextStreak = 1
     } else if (lastPlayed === today) {
       nextStreak = prevStreak || 1
-    } else if (daysBetween(lastPlayed, today) === 1) {
-      nextStreak = prevStreak + 1
     } else {
-      nextStreak = 1
+      const missed = daysBetween(lastPlayed, today) - 1
+      if (missed <= 0) {
+        nextStreak = prevStreak + 1
+      } else if (missed <= freezes) {
+        freezes -= missed
+        nextStreak = prevStreak + 1
+      } else {
+        nextStreak = 1
+      }
     }
+    if (nextStreak > prevStreak && nextStreak % FREEZE_EVERY === 0) {
+      freezes = Math.min(MAX_FREEZES, freezes + 1)
+    }
+
+    const playedDays = loadPlayedDays()
+    if (!playedDays.includes(today)) playedDays.push(today)
 
     localStorage.setItem(LAST_PLAYED_KEY, today)
     localStorage.setItem(STREAK_KEY, String(nextStreak))
+    localStorage.setItem(FREEZES_KEY, String(freezes))
+    localStorage.setItem(PLAYED_DAYS_KEY, JSON.stringify(playedDays.slice(-30)))
     return nextStreak
   } catch {
     return loadStreak()
+  }
+}
+
+// What the home screen shows: the streak as it stands today (0 once
+// it's broken beyond what the freezes can cover), whether today's
+// counted yet, freezes left, and the last 7 days for the week strip.
+export function loadStreakStatus() {
+  const today = todayKey()
+  const freezes = loadFreezes()
+  let days = loadStreak()
+  let lastPlayed = null
+  try {
+    lastPlayed = localStorage.getItem(LAST_PLAYED_KEY)
+  } catch {
+    // no storage: no streak
+  }
+  if (!lastPlayed) days = 0
+  else if (daysBetween(lastPlayed, today) - 1 > freezes) days = 0
+
+  const played = loadPlayedDays()
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - (6 - i))
+    const key = todayKey(d)
+    return { key, label: 'SMTWTFS'[d.getDay()], played: played.includes(key), isToday: key === today }
+  })
+  return { days, playedToday: lastPlayed === today, freezes, week }
+}
+
+// One result per calendar day for the Daily Inspection, kept for the
+// last 30 days: { 'YYYY-MM-DD': { correct, total } }.
+const DAILY_RESULTS_KEY = 'tradeu:daily-results'
+
+function loadDailyResults() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(DAILY_RESULTS_KEY) || '{}')
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+export function loadDailyResult(dateKey) {
+  return loadDailyResults()[dateKey] ?? null
+}
+
+export function saveDailyResult(dateKey, result) {
+  try {
+    const results = { ...loadDailyResults(), [dateKey]: result }
+    const keep = Object.keys(results).sort().slice(-30)
+    localStorage.setItem(DAILY_RESULTS_KEY, JSON.stringify(Object.fromEntries(keep.map((k) => [k, results[k]]))))
+  } catch {
+    // storage unavailable, today's result just won't persist
+  }
+}
+
+// Which ad intro this browser plays: the modern 3 rooms or the Old
+// House rooms, split 50/50 on first visit and then kept, so a returning
+// visitor never switches mid-test.
+const INTRO_VARIANT_KEY = 'tradeu:intro-variant'
+
+export function loadIntroVariant() {
+  try {
+    const saved = localStorage.getItem(INTRO_VARIANT_KEY)
+    if (saved === 'modern' || saved === 'old-house') return saved
+    const picked = Math.random() < 0.5 ? 'modern' : 'old-house'
+    localStorage.setItem(INTRO_VARIANT_KEY, picked)
+    return picked
+  } catch {
+    return 'modern'
   }
 }

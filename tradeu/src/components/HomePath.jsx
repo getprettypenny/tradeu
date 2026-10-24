@@ -53,7 +53,7 @@ function PlugBadge({ state }) {
   )
 }
 
-export default function HomePath({ lessons, onSelect, bolts, xp = 0, footer }) {
+export default function HomePath({ lessons, onSelect, bolts, xp = 0, header, footer }) {
   const height = NODE_Y_START + (lessons.length - 1) * NODE_Y_GAP + 100
 
   return (
@@ -64,7 +64,7 @@ export default function HomePath({ lessons, onSelect, bolts, xp = 0, footer }) {
             TradeUni
           </h1>
           <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
-            Follow the path to level up.
+            A new room every day. Keep your streak going.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -75,6 +75,13 @@ export default function HomePath({ lessons, onSelect, bolts, xp = 0, footer }) {
       <div className="px-5 pb-2 text-right">
         <AccountSyncPrompt triggerLabel="Restore progress" title="Restore your progress" />
       </div>
+
+      {header}
+      {header && (
+        <p className="px-5 mt-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--ink-3)' }}>
+          More lessons
+        </p>
+      )}
 
       <div className="relative" style={{ height }}>
         <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full">

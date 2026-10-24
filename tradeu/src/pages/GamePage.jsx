@@ -5,7 +5,10 @@ import SignupGate from '../components/SignupGate'
 import SignupThankYou from '../components/SignupThankYou'
 import CaptureSheet from '../components/CaptureSheet'
 import ToolsTeaser from '../components/ToolsTeaser'
+import DailyCard from '../components/DailyCard'
 import { electricalBasicsLesson, adIntroLesson } from '../lessons/electricalBasics'
+import { oldHouseLesson } from '../lessons/oldHouse'
+import { dailyLesson } from '../lessons/daily'
 import { knowYourWiresLesson } from '../lessons/knowYourWires'
 import { gfciAfciLesson } from '../lessons/gfciAfci'
 import {
@@ -17,12 +20,16 @@ import {
   saveXp,
   loadLeadCaptured,
   saveLeadCaptured,
-  loadStreak,
   recordPlaySession,
+  loadStreakStatus,
+  loadDailyResult,
+  saveDailyResult,
+  loadIntroVariant,
+  todayKey,
 } from '../lib/progress'
 import { trackCustom } from '../lib/pixel'
 
-const lessons = [electricalBasicsLesson, knowYourWiresLesson, gfciAfciLesson]
+const lessons = [electricalBasicsLesson, oldHouseLesson, knowYourWiresLesson, gfciAfciLesson]
 
 // Visual-only filler so the path teases more depth than exists yet.
 // Always locked, no real content or names behind them.
@@ -43,10 +50,16 @@ export default function GamePage() {
   const [boltPulse, setBoltPulse] = useState(0)
   const [signupSubmitted, setSignupSubmitted] = useState(() => loadLeadCaptured())
 
-  // Daily play streak (consecutive calendar days), shown in the capture
-  // sheet as a loss-aversion hook -- distinct from `streak`/`bestStreak`
-  // below, which is the in-session speed-combo streak.
-  const [, setStreakDays] = useState(() => loadStreak())
+  // Daily play streak (consecutive calendar days), shown on the Daily
+  // Inspection card -- distinct from `streak`/`bestStreak` below, which
+  // is the in-session speed-combo streak.
+  const [streakStatus, setStreakStatus] = useState(() => loadStreakStatus())
+
+  // Today's Daily Inspection: one room, the same for everyone today.
+  const [today] = useState(() => todayKey())
+  const daily = dailyLesson(today)
+  const [dailyOpen, setDailyOpen] = useState(false)
+  const [dailyResult, setDailyResult] = useState(() => loadDailyResult(today))
 
   // The speed-combo streak spans whichever lessons get played in one
   // visit -- no single lesson has 10 scoreable items on its own
@@ -57,13 +70,23 @@ export default function GamePage() {
   const [streak, setStreak] = useState(0)
   const [bestStreak, setBestStreak] = useState(0)
 
-  // Ads link straight here. A browser that hasn't handed over a lead
-  // yet (on ANY surface -- landing page or /play) plays
-  // the gamified 3-room intro first and only sees the home path after
-  // submitting the lead form. Anyone already captured skips straight
-  // to the normal path below, never forced to replay it.
+  // Ads link straight here. A first-time browser plays a 3-room intro,
+  // then sees the capture sheet. Anyone who already handed over a lead
+  // or finished an intro goes straight home, so returning players land
+  // on the Daily Inspection instead of replaying the intro.
+  //
+  // The intro is an A/B test: half of browsers get the modern rooms,
+  // half get Old House. Old House events carry an "OH" prefix
+  // (OHIntroStart, OHIntroRoom1Started, ...) so the two funnels sit side
+  // by side in Events Manager; the modern names are unchanged.
+  const [introVariant] = useState(() => loadIntroVariant())
+  const introLesson = introVariant === 'old-house' ? oldHouseLesson : adIntroLesson
+  const introEvent = (name, params) => trackCustom(introVariant === 'old-house' ? `OH${name}` : name, params)
   const [introScore, setIntroScore] = useState(null)
-  const [introStep, setIntroStep] = useState(() => (loadLeadCaptured() ? 'done' : 'game')) // game | capture | done
+  const [introStep, setIntroStep] = useState(() => {
+    const done = loadLeadCaptured() || loadCompletedLessonIds().some((id) => id === 'electrical-basics' || id === 'old-house')
+    return done ? 'done' : 'game'
+  }) // game | capture | done
 
   const selectedLesson = lessons.find((l) => l.id === selectedLessonId) ?? null
   const allLessonsComplete = lessons.every((l) => completedLessonIds.includes(l.id))
@@ -72,8 +95,9 @@ export default function GamePage() {
     ...lessons.map((lesson, i) => ({
       ...lesson,
       completed: completedLessonIds.includes(lesson.id),
-      // the first lesson is always open; every other one needs the one before it done
-      locked: i > 0 && !completedLessonIds.includes(lessons[i - 1].id),
+      // the first lesson is always open; every other one needs the one
+      // before it done (or itself done, e.g. Old House played as the intro)
+      locked: i > 0 && !completedLessonIds.includes(lesson.id) && !completedLessonIds.includes(lessons[i - 1].id),
     })),
     ...comingSoonNodes,
   ]
@@ -94,7 +118,27 @@ export default function GamePage() {
       saveXp(nextXp)
       return nextXp
     })
-    setStreakDays(recordPlaySession())
+    recordPlaySession()
+    setStreakStatus(loadStreakStatus())
+  }
+
+  function handleDailyStart() {
+    trackCustom('DailyStart', { number: daily.number })
+    setDailyOpen(true)
+  }
+  // Like Wordle, the first finish of the day is the result that counts;
+  // "Do it again" replays don't overwrite it.
+  function handleDailyComplete(_lessonId, score) {
+    if (!dailyResult) {
+      saveDailyResult(today, score)
+      setDailyResult(score)
+    }
+    recordPlaySession()
+    setStreakStatus(loadStreakStatus())
+    trackCustom('DailyComplete', { number: daily.number, correct: score.correct, total: score.total })
+  }
+  function handleDailyShare(method) {
+    trackCustom('DailyShare', { number: daily.number, method })
   }
 
   function handleEarnBolt() {
@@ -121,13 +165,13 @@ export default function GamePage() {
   }
 
   function handleIntroLeadSubmitted() {
-    trackCustom('IntroCaptureSubmitted')
+    introEvent('IntroCaptureSubmitted')
     saveLeadCaptured()
     setSignupSubmitted(true)
     setIntroStep('done')
   }
   function handleIntroCaptureSkipped() {
-    trackCustom('IntroCaptureSkipped')
+    introEvent('IntroCaptureSkipped')
     setIntroStep('done')
   }
 
@@ -154,42 +198,42 @@ export default function GamePage() {
   // useful on its own, and for reading IntroTimeout counts correctly
   // (only the timed group can ever generate one).
   function handleIntroStart(timedMode) {
-    trackCustom('IntroStart')
-    trackCustom(timedMode ? 'IntroStartTimed' : 'IntroStartUntimed')
+    introEvent('IntroStart')
+    introEvent(timedMode ? 'IntroStartTimed' : 'IntroStartUntimed')
   }
   function handleIntroItemStart(index) {
-    trackCustom(`IntroRoom${index + 1}Started`)
+    introEvent(`IntroRoom${index + 1}Started`)
   }
   function handleIntroItemComplete(index) {
-    trackCustom(`IntroRoom${index + 1}Complete`)
+    introEvent(`IntroRoom${index + 1}Complete`)
   }
   function handleIntroFirstTap(index) {
-    trackCustom(`IntroRoom${index + 1}FirstTap`)
+    introEvent(`IntroRoom${index + 1}FirstTap`)
   }
   function handleIntroFind(index, found, total, revealed) {
-    trackCustom(`IntroRoom${index + 1}Find${found}`, { total, revealed })
+    introEvent(`IntroRoom${index + 1}Find${found}`, { total, revealed })
   }
   function handleIntroHint(index, kind) {
-    trackCustom(`IntroRoom${index + 1}${kind === 'show-me' ? 'ShowMe' : 'Nudge'}`)
+    introEvent(`IntroRoom${index + 1}${kind === 'show-me' ? 'ShowMe' : 'Nudge'}`)
   }
   function handleIntroSheetClosed(index) {
-    trackCustom(`IntroRoom${index + 1}SheetClosed`)
+    introEvent(`IntroRoom${index + 1}SheetClosed`)
   }
   function handleIntroTimeout(index) {
-    trackCustom('IntroTimeout', { room: index + 1 })
+    introEvent('IntroTimeout', { room: index + 1 })
   }
   // Fires once per room when a fresh visitor taps the room itself but
   // misses every hotspot -- a direct read on "do people realize this is
   // tappable at all," separate from just watching completion rates.
   function handleIntroMissTap(index) {
-    trackCustom('IntroMissTap', { room: index + 1 })
+    introEvent('IntroMissTap', { room: index + 1 })
   }
   // The ask comes after the whole intro, not mid-game: the previous live
   // build popped it after Room 1, interrupting players in the room where
   // most of them were already dropping off.
   function handleIntroCaptureShown() {
     if (introStep === 'capture') return
-    trackCustom('IntroCaptureShown')
+    introEvent('IntroCaptureShown')
     setIntroStep('capture')
   }
 
@@ -219,7 +263,7 @@ export default function GamePage() {
       <>
         <Lesson
           key="intro"
-          lesson={adIntroLesson}
+          lesson={introLesson}
           showExit={false}
           autoStart
           autoExitMs={1800}
@@ -250,8 +294,28 @@ export default function GamePage() {
           onSubmitted={handleIntroLeadSubmitted}
           onSkip={handleIntroCaptureSkipped}
           score={introScore}
+          introVariant={introVariant}
         />
       </>,
+    )
+  }
+
+  if (dailyOpen) {
+    return frame(
+      <Lesson
+        key={`daily-${today}`}
+        lesson={daily}
+        autoStart
+        onExit={() => setDailyOpen(false)}
+        onComplete={handleDailyComplete}
+        bolts={bolts}
+        boltPulse={boltPulse}
+        onEarnBolt={handleEarnBolt}
+        streak={streak}
+        bestStreak={bestStreak}
+        onStreakChange={handleStreakChange}
+        onStreakReset={handleStreakReset}
+      />,
     )
   }
 
@@ -276,6 +340,15 @@ export default function GamePage() {
         onSelect={handleSelect}
         bolts={bolts}
         xp={xp}
+        header={
+          <DailyCard
+            daily={daily}
+            result={dailyResult}
+            streak={streakStatus}
+            onStart={handleDailyStart}
+            onShare={handleDailyShare}
+          />
+        }
         footer={
           <>
             <ToolsTeaser />

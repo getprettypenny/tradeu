@@ -18,6 +18,20 @@ export function OutletIcon({ x, y, square = false }) {
   )
 }
 
+// Old two-prong outlet: two slots, no ground hole, slightly yellowed
+// plate. x/y is the top-left corner.
+export function TwoProngOutletIcon({ x, y }) {
+  return (
+    <g>
+      <rect x={x} y={y} width="20" height="28" rx="2" fill="#EFE3C8" stroke="var(--ink-2)" strokeWidth="1.5" />
+      <rect x={x + 4} y={y + 4} width="3" height="6" fill="var(--ink-2)" />
+      <rect x={x + 13} y={y + 4} width="3" height="6" fill="var(--ink-2)" />
+      <rect x={x + 4} y={y + 17} width="3" height="6" fill="var(--ink-2)" />
+      <rect x={x + 13} y={y + 17} width="3" height="6" fill="var(--ink-2)" />
+    </g>
+  )
+}
+
 // GFCI outlet with test/reset buttons. x/y is the top-left corner.
 export function GfciOutletIcon({ x, y, square = false }) {
   return (

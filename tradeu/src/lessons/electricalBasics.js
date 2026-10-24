@@ -13,6 +13,7 @@ export const electricalBasicsLesson = {
       type: 'inspect',
       jobLabel: 'Job: Bathroom Install',
       narrative: "You just wired this bathroom. Start here: tap the outlet right next to the sink.",
+      dailyNarrative: 'A fresh bathroom install. 1 mistake is hiding in here.',
       completeMessage: 'Nailed it! You just spotted your first code violation.',
       // Tutorial room: this hotspot gets the "tap here" ring from the
       // very first second instead of after the usual idle delay.
@@ -25,6 +26,7 @@ export const electricalBasicsLesson = {
       type: 'inspect',
       jobLabel: 'Job: Kitchen Install',
       narrative: 'Your turn: 2 mistakes are hiding in this kitchen. Tap anything that looks off.',
+      dailyNarrative: '2 mistakes are hiding in this kitchen. Tap anything that looks off.',
       completeMessage: 'Nice! The kitchen circuit is clean.',
       Scene: Kitchen,
       hotspots: kitchenHotspots,
