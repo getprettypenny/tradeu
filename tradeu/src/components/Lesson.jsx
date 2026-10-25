@@ -19,6 +19,10 @@ const HOTSPOT_HINT_ROOM_LIMIT = 3
 const NUDGE_AFTER_MS = 8000
 // ...and after this long, a "Show me" button reveals it outright.
 const SHOW_ME_AFTER_MS = 15000
+// How far (in scene units; scenes are 400 wide) a tap on the room can
+// land from a hotspot and still count as tapping it. Twice the drawn
+// tap area, so a near miss on a phone still lands.
+const SNAP_RADIUS = 44
 
 function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit, autoExitMs }) {
   // The ad intro moves on by itself once the celebration has played:
@@ -283,17 +287,43 @@ export default function Lesson({
     }
   }
 
-  // Diagnostic-only: reports a tap that landed on the room but missed
-  // every hotspot, so we can tell "people don't realize this is
+  // A tap on the scene that lands near a hotspot counts as tapping it:
+  // the drawn targets are small on a phone, and real usage showed lots
+  // of players tapping the room but just missing. Anything farther off
+  // is reported as a miss, so we can tell "people don't realize this is
   // interactive" apart from "people aren't engaging at all." Nobody
   // wires onMissTap for a normal lesson picked off the home path.
   function handleBackgroundClick(e) {
     if (isQuiz) return
     if (e.target.closest('[role="button"]')) return
+    const near = nearestHotspot(e)
+    if (near) {
+      handleTap(near)
+      return
+    }
     // Once per room, so the count reads as players rather than taps.
     if (missReported) return
     setMissReported(true)
     onMissTap?.(questionIndex, lesson.questions.length)
+  }
+
+  // The hotspot within SNAP_RADIUS (scene units) of the tap, if any.
+  function nearestHotspot(e) {
+    let svg = e.target.closest('svg')
+    while (svg?.ownerSVGElement) svg = svg.ownerSVGElement
+    const ctm = svg?.getScreenCTM()
+    if (!ctm) return null
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse())
+    let best = null
+    let bestDist = SNAP_RADIUS
+    for (const h of question.hotspots) {
+      const d = Math.hypot(h.cx - p.x, h.cy - p.y)
+      if (d <= bestDist) {
+        best = h
+        bestDist = d
+      }
+    }
+    return best
   }
 
   function handleTryAgain() {
