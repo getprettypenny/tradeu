@@ -38,7 +38,7 @@ function Headline({ score }) {
 // The pitch is the trade-program match, because that's what a lead is
 // worth to a school: email plus ZIP, nothing else. The earlier "Don't
 // lose your bolts" account pitch converted 1 of 15 players who saw it.
-export default function CaptureSheet({ visible, onSubmitted, onSkip, score, introVariant, persona, onPersona }) {
+export default function CaptureSheet({ visible, onSubmitted, onSkip, score, introVariant, persona, onPersona, tools = [] }) {
   const [email, setEmail] = useState('')
   const [zip, setZip] = useState('')
   const [status, setStatus] = useState('idle') // idle | submitting | error
@@ -122,6 +122,14 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, score, intr
           <h3 className="text-lg font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             <Headline score={score} />
           </h3>
+          {tools.length > 0 && (
+            <p className="text-sm font-semibold" style={{ color: 'var(--yellow-bright)' }}>
+              {tools.map((t) => t.emoji).join(' ')}{' '}
+              <span className="font-normal" style={{ color: 'var(--ink-2)' }}>
+                {tools.length} {tools.length === 1 ? 'tool' : 'tools'} earned
+              </span>
+            </p>
+          )}
           <p className="text-sm mb-1" style={{ color: 'var(--ink-2)' }}>
             You might be a natural. Get matched with electrician training programs near you. It's free.
           </p>

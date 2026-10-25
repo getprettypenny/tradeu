@@ -6,6 +6,8 @@ import SignupThankYou from '../components/SignupThankYou'
 import CaptureSheet from '../components/CaptureSheet'
 import ToolsTeaser from '../components/ToolsTeaser'
 import DailyCard from '../components/DailyCard'
+import Toolbox from '../components/Toolbox'
+import { earnTool, loadTools, STREAK_MILESTONES } from '../lib/toolbox'
 import { electricalBasicsLesson, adIntroLesson } from '../lessons/electricalBasics'
 import { oldHouseLesson } from '../lessons/oldHouse'
 import { dailyLesson } from '../lessons/daily'
@@ -81,6 +83,19 @@ export default function GamePage() {
   const daily = dailyLesson(today)
   const [dailyOpen, setDailyOpen] = useState(false)
   const [dailyResult, setDailyResult] = useState(() => loadDailyResult(today))
+
+  // Collectible tools: one for each room cleared for the first time, each
+  // day's Daily Inspection, and streak milestones (lib/toolbox.js).
+  const [tools, setTools] = useState(() => loadTools())
+  function earn(key) {
+    const earned = earnTool(key)
+    if (earned) {
+      setTools(loadTools())
+      trackCustom('ToolEarned', { tool: earned.tool.id, count: earned.count })
+    }
+    return earned
+  }
+  const earnRoom = (question) => earn(`room:${question.id}`)
 
   // The speed-combo streak spans whichever lessons get played in one
   // visit -- no single lesson has 10 scoreable items on its own
@@ -164,7 +179,9 @@ export default function GamePage() {
       setDailyResult(score)
     }
     recordPlaySession()
-    setStreakStatus(loadStreakStatus())
+    const status = loadStreakStatus()
+    setStreakStatus(status)
+    STREAK_MILESTONES.filter((m) => status.days >= m).forEach((m) => earn(`streak:${m}`))
     trackCustom('DailyComplete', { number: daily.number, correct: score.correct, total: score.total })
   }
   function handleDailyShare(method) {
@@ -317,6 +334,7 @@ export default function GamePage() {
           onFind={handleIntroFind}
           onHint={handleIntroHint}
           onSheetClosed={handleIntroSheetClosed}
+          onRoomCleared={earnRoom}
         />
         <CaptureSheet
           visible={introStep === 'capture'}
@@ -325,6 +343,7 @@ export default function GamePage() {
           score={introScore}
           introVariant={introVariant}
           persona={persona}
+          tools={tools}
           onPersona={handlePersonaPick}
         />
       </>,
@@ -338,6 +357,7 @@ export default function GamePage() {
         lesson={daily}
         onExit={() => setDailyOpen(false)}
         onComplete={handleDailyComplete}
+        onRoomCleared={() => earn(`daily:${today}`)}
         bolts={bolts}
         boltPulse={boltPulse}
         onEarnBolt={handleEarnBolt}
@@ -356,6 +376,7 @@ export default function GamePage() {
         lesson={selectedLesson}
         onExit={() => setSelectedLessonId(null)}
         onComplete={handleComplete}
+        onRoomCleared={earnRoom}
         bolts={bolts}
         boltPulse={boltPulse}
         onEarnBolt={handleEarnBolt}
@@ -379,6 +400,7 @@ export default function GamePage() {
             onShare={handleDailyShare}
           />
         }
+        toolbox={<Toolbox tools={tools} />}
         footer={
           <>
             <ToolsTeaser />

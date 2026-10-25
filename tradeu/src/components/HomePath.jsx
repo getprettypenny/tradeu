@@ -53,7 +53,7 @@ function PlugBadge({ state }) {
   )
 }
 
-export default function HomePath({ lessons, onSelect, bolts, xp = 0, header, footer }) {
+export default function HomePath({ lessons, onSelect, bolts, xp = 0, header, toolbox, footer }) {
   const height = NODE_Y_START + (lessons.length - 1) * NODE_Y_GAP + 100
 
   return (
@@ -77,6 +77,7 @@ export default function HomePath({ lessons, onSelect, bolts, xp = 0, header, foo
       </div>
 
       {header}
+      {toolbox}
       {header && (
         <p className="px-5 mt-2 text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--ink-3)' }}>
           More lessons

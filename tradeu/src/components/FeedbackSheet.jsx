@@ -1,3 +1,5 @@
+import ToolReward from './ToolReward'
+
 // When the tap that's showing is the one that cleared the room, Lesson
 // passes `completeMessage` and `onNext`: the sheet then celebrates and
 // moves straight on, instead of "Got it" followed by a separate Continue
@@ -6,7 +8,7 @@
 // The sheet is fixed to the screen: the game frame can be
 // taller than a short in-app browser, and an absolute sheet then put
 // "Next room" below the fold where nobody saw it.
-export default function FeedbackSheet({ hotspot, onClose, completeMessage, nextLabel, onNext }) {
+export default function FeedbackSheet({ hotspot, onClose, completeMessage, reward, nextLabel, onNext }) {
   const open = Boolean(hotspot)
 
   return (
@@ -65,6 +67,7 @@ export default function FeedbackSheet({ hotspot, onClose, completeMessage, nextL
                 style={{ background: 'var(--green-soft)', color: 'var(--green)', border: '1px solid var(--green)' }}
               >
                 🎉 {completeMessage}
+                {reward && <ToolReward reward={reward} />}
               </p>
             )}
 

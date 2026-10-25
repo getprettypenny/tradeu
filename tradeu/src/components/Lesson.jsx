@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import LessonProgressBar from './LessonProgressBar'
 import FeedbackSheet from './FeedbackSheet'
+import ToolReward from './ToolReward'
 import QuizQuestion from './QuizQuestion'
 import WireQuestion from './WireQuestion'
 import Outlet from './scenes/Outlet'
@@ -123,6 +124,10 @@ export default function Lesson({
   onFind,
   onHint,
   onSheetClosed,
+  // onRoomCleared(question) runs on the find that clears a room, and
+  // returns the tool it earned ({ tool, count }) or null; the reward
+  // then shows in the room-cleared messages.
+  onRoomCleared,
   autoExitMs,
 }) {
   // The opt-in timer is gone, so every lesson plays untimed; the timed
@@ -142,6 +147,7 @@ export default function Lesson({
   const [revealedIds, setRevealedIds] = useState([])
   const [hasTapped, setHasTapped] = useState(false)
   const [missReported, setMissReported] = useState(false)
+  const [reward, setReward] = useState(null) // { tool, count, index }
 
   // Reported on mount: there's no Start button any more.
   useEffect(() => {
@@ -194,6 +200,7 @@ export default function Lesson({
         ? question.hotspots.find((h) => h.id === question.guideHotspotId)
         : question.hotspots.find((h) => h.isViolation && !foundIds.includes(h.id))
   const nudgeId = hintLevel >= 1 ? (nudgeTarget?.id ?? null) : null
+  const roomReward = allFound && reward?.index === questionIndex ? reward : null
 
   // The idle clock restarts on every new room, retry and find. A guided
   // room starts already nudged; that one isn't reported, since it says
@@ -269,6 +276,10 @@ export default function Lesson({
     if (revealed) setRevealedIds((prev) => [...prev, hotspot.id])
     else registerCorrect()
     onFind?.(questionIndex, foundViolations + 1, totalViolations, revealed)
+    if (foundViolations + 1 === totalViolations) {
+      const earned = onRoomCleared?.(question)
+      if (earned) setReward({ ...earned, index: questionIndex })
+    }
   }
 
   function handleShowMe() {
@@ -476,6 +487,7 @@ export default function Lesson({
                     style={{ background: 'var(--green-soft)', color: 'var(--green)', border: '1px solid var(--green)' }}
                   >
                     🎉 {question.completeMessage}
+                    {roomReward && <ToolReward reward={roomReward} />}
                   </div>
                 )}
               </>
@@ -518,6 +530,7 @@ export default function Lesson({
                 setActiveTap(null)
               }}
               completeMessage={allFound ? question.completeMessage : null}
+              reward={roomReward}
               nextLabel={isLastQuestion ? 'Finish lesson' : 'Next room →'}
               onNext={
                 allFound
