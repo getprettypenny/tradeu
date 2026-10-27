@@ -259,6 +259,10 @@ export default function GamePage() {
   }
   function handleIntroFind(index, found, total, revealed) {
     introEvent(`IntroRoom${index + 1}Find${found}`, { total, revealed })
+    // One unprefixed event for both intros, so a single Meta custom
+    // conversion ("Played Room 1") can optimize ads across the A/B test.
+    // Only a find of their own counts, not one "Show me" gave away.
+    if (index === 0 && found === 1 && !revealed) trackCustom('PlayedRoom1', { intro: introVariant })
   }
   function handleIntroHint(index, kind) {
     introEvent(`IntroRoom${index + 1}${kind === 'show-me' ? 'ShowMe' : 'Nudge'}`)
