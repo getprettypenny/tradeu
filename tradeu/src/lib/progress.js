@@ -296,3 +296,62 @@ export function savePersona(persona) {
     // storage blocked: the welcome just shows again next visit
   }
 }
+
+// Everything beyond lessons/bolts/xp that an account should carry to a
+// new device: the toolbox, the streak and its history, daily results,
+// and the persona pick. Synced as one `extras` JSON blob (raw
+// localStorage strings keyed by storage key) in player_progress.
+const TOOLBOX_STORAGE_KEY = 'tradeu:toolbox'
+const STREAK_GROUP = [STREAK_KEY, LAST_PLAYED_KEY, FREEZES_KEY]
+
+export function snapshotExtras() {
+  const keys = [TOOLBOX_STORAGE_KEY, ...STREAK_GROUP, PLAYED_DAYS_KEY, DAILY_RESULTS_KEY, PERSONA_KEY]
+  const out = {}
+  try {
+    for (const k of keys) {
+      const v = localStorage.getItem(k)
+      if (v !== null) out[k] = v
+    }
+  } catch {
+    // no storage: nothing to send
+  }
+  return out
+}
+
+function parseJson(raw, fallback) {
+  try {
+    const v = JSON.parse(raw ?? '')
+    return v ?? fallback
+  } catch {
+    return fallback
+  }
+}
+
+// Merges an account's extras into this browser without losing anything
+// either side has: toolbox and played days are unioned, daily results
+// combined, and the streak taken from whichever side played last.
+export function mergeExtras(remote) {
+  if (!remote || typeof remote !== 'object') return
+  try {
+    const local = snapshotExtras()
+
+    const toolbox = [...new Set([...parseJson(local[TOOLBOX_STORAGE_KEY], []), ...parseJson(remote[TOOLBOX_STORAGE_KEY], [])])]
+    if (toolbox.length) localStorage.setItem(TOOLBOX_STORAGE_KEY, JSON.stringify(toolbox))
+
+    const days = [...new Set([...parseJson(local[PLAYED_DAYS_KEY], []), ...parseJson(remote[PLAYED_DAYS_KEY], [])])].sort()
+    if (days.length) localStorage.setItem(PLAYED_DAYS_KEY, JSON.stringify(days.slice(-30)))
+
+    const results = { ...parseJson(remote[DAILY_RESULTS_KEY], {}), ...parseJson(local[DAILY_RESULTS_KEY], {}) }
+    if (Object.keys(results).length) localStorage.setItem(DAILY_RESULTS_KEY, JSON.stringify(results))
+
+    const remoteLast = remote[LAST_PLAYED_KEY] ?? ''
+    const localLast = local[LAST_PLAYED_KEY] ?? ''
+    if (remoteLast > localLast) {
+      for (const k of STREAK_GROUP) if (remote[k] !== undefined) localStorage.setItem(k, remote[k])
+    }
+
+    if (!local[PERSONA_KEY] && remote[PERSONA_KEY]) localStorage.setItem(PERSONA_KEY, remote[PERSONA_KEY])
+  } catch {
+    // storage blocked: keep what this browser has
+  }
+}

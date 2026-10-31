@@ -20,5 +20,7 @@ export async function captureLead(lead) {
   await submitLead(lead)
   trackLead(lead.source)
   saveLeadCaptured()
-  if (isSyncAvailable()) await sendMagicLink(lead.email).catch(() => {})
+  // Not awaited: players were leaving while it sent, before the card
+  // could report the signup.
+  if (isSyncAvailable()) sendMagicLink(lead.email).catch(() => {})
 }

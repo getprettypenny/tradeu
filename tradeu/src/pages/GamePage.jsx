@@ -211,11 +211,17 @@ export default function GamePage() {
     setStreak(0)
   }
 
+  // Step 1 of the card (email) counts as the signup; the card stays up
+  // for step 2, the optional program match, until onDone.
   function handleIntroLeadSubmitted() {
     introEvent('IntroCaptureSubmitted')
     saveLeadCaptured()
     setSignupSubmitted(true)
-    setIntroStep('done')
+  }
+  // Unprefixed, like PlayedRoom1, so one Meta custom conversion covers
+  // both intros.
+  function handleProgramOptIn() {
+    trackCustom('ProgramOptIn', { intro: introVariant, persona: persona ?? '' })
   }
   function handleIntroCaptureSkipped() {
     introEvent('IntroCaptureSkipped')
@@ -342,7 +348,9 @@ export default function GamePage() {
         />
         <CaptureSheet
           visible={introStep === 'capture'}
-          onSubmitted={handleIntroLeadSubmitted}
+          onSaved={handleIntroLeadSubmitted}
+          onProgramOptIn={handleProgramOptIn}
+          onDone={() => setIntroStep('done')}
           onSkip={handleIntroCaptureSkipped}
           score={introScore}
           introVariant={introVariant}

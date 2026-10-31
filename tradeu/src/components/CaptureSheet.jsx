@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { captureLead } from '../lib/leads'
+import { submitLead } from '../lib/formspree'
 import { isSyncAvailable } from '../lib/supabase'
 
 const inputStyle = {
@@ -22,6 +23,37 @@ const PERSONAS = [
   { id: 'student', label: '📚 Studying to be an electrician' },
 ]
 
+function SubmitButton({ disabled, status, label }) {
+  const off = disabled || status === 'submitting'
+  return (
+    <button
+      type="submit"
+      disabled={off}
+      className="rounded-xl py-3 text-sm font-bold mt-1"
+      style={{ background: 'var(--yellow)', color: '#090b0e', opacity: off ? 0.6 : 1 }}
+    >
+      {status === 'submitting' ? 'Sending…' : label}
+    </button>
+  )
+}
+
+function ErrorLine({ status }) {
+  if (status !== 'error') return null
+  return (
+    <p className="text-xs" style={{ color: 'var(--red)' }}>
+      Something went wrong. Mind trying again?
+    </p>
+  )
+}
+
+function PrivacyLink() {
+  return (
+    <a href="/privacy" target="_blank" rel="noopener" className="underline">
+      Privacy policy
+    </a>
+  )
+}
+
 // The headline uses the score they just earned, so the ask feels like a
 // result rather than a toll gate.
 function Headline({ score }) {
@@ -35,33 +67,62 @@ function Headline({ score }) {
 // an email is the "Keep playing" link, shown when the caller passes
 // onSkip.
 //
-// The pitch is the trade-program match, because that's what a lead is
-// worth to a school: email plus ZIP, nothing else. The earlier "Don't
-// lose your bolts" account pitch converted 1 of 15 players who saw it.
-export default function CaptureSheet({ visible, onSubmitted, onSkip, score, introVariant, persona, onPersona, tools = [] }) {
+// Two steps. Step 1 asks only for an email, pitched as saving their
+// toolbox and streak: the earlier one-step card asked for email + ZIP
+// for a training-program match and converted 2 of ~43 players. Step 2
+// then offers the program match as an opt-in, with the ZIP and the
+// consent to share, so a program lead is someone who asked for it.
+//
+// onSaved fires when step 1's email is in, onProgramOptIn when step 2
+// is, and onDone when the player leaves the card after step 1.
+export default function CaptureSheet({
+  visible,
+  onSaved,
+  onProgramOptIn,
+  onDone,
+  onSkip,
+  score,
+  introVariant,
+  persona,
+  onPersona,
+  tools = [],
+}) {
+  const [step, setStep] = useState('email') // email | program | matched
   const [email, setEmail] = useState('')
   const [zip, setZip] = useState('')
   const [status, setStatus] = useState('idle') // idle | submitting | error
   const [dragY, setDragY] = useState(0)
   const dragging = useRef(false)
 
-  const valid = isValidEmail(email) && /^\d{5}$/.test(zip)
+  const common = {
+    trade: 'electrical',
+    score: score ? `${score.correct}/${score.total}` : '',
+    intro: introVariant ?? '',
+  }
 
-  async function handleSubmit(e) {
+  async function handleEmailSubmit(e) {
     e.preventDefault()
-    if (!valid) return
+    if (!isValidEmail(email)) return
     setStatus('submitting')
     try {
-      await captureLead({
-        email,
-        zip,
-        trade: 'electrical',
-        score: score ? `${score.correct}/${score.total}` : '',
-        source: 'program-match',
-        intro: introVariant ?? '',
-        persona: persona ?? '',
-      })
-      onSubmitted()
+      await captureLead({ email, ...common, source: 'save-progress', persona: persona ?? '' })
+      setStatus('idle')
+      setStep('program')
+      onSaved?.()
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  async function handleZipSubmit(e) {
+    e.preventDefault()
+    if (!/^\d{5}$/.test(zip)) return
+    setStatus('submitting')
+    try {
+      await submitLead({ email, zip, ...common, source: 'program-match', persona: persona ?? '' })
+      setStatus('idle')
+      setStep('matched')
+      onProgramOptIn?.()
     } catch {
       setStatus('error')
     }
@@ -107,7 +168,7 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, score, intr
       >
         <div className="w-10 h-1.5 rounded-full mx-auto mb-4" style={{ background: 'var(--border)' }} />
 
-        {onSkip && (
+        {onSkip && step === 'email' && (
           <button
             type="button"
             onClick={onSkip}
@@ -118,91 +179,129 @@ export default function CaptureSheet({ visible, onSubmitted, onSkip, score, intr
           </button>
         )}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
-          <h3 className="text-lg font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            <Headline score={score} />
-          </h3>
-          {tools.length > 0 && (
-            <p className="text-sm font-semibold" style={{ color: 'var(--yellow-bright)' }}>
-              {tools.map((t) => t.emoji).join(' ')}{' '}
-              <span className="font-normal" style={{ color: 'var(--ink-2)' }}>
-                {tools.length} {tools.length === 1 ? 'tool' : 'tools'} earned
-              </span>
-            </p>
-          )}
-          <p className="text-sm mb-1" style={{ color: 'var(--ink-2)' }}>
-            You might be a natural. Get matched with electrician training programs near you. It's free.
-          </p>
-          {onPersona && (
-            <div className="mb-1">
-              <p className="text-xs font-semibold mb-1.5" style={{ color: 'var(--ink-3)' }}>
-                What brings you here? (optional)
+        {step === 'email' && (
+          <form onSubmit={handleEmailSubmit} className="flex flex-col gap-2.5">
+            <h3 className="text-lg font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              <Headline score={score} />
+            </h3>
+            {tools.length > 0 && (
+              <p className="text-sm font-semibold" style={{ color: 'var(--yellow-bright)' }}>
+                {tools.map((t) => t.emoji).join(' ')}{' '}
+                <span className="font-normal" style={{ color: 'var(--ink-2)' }}>
+                  {tools.length} {tools.length === 1 ? 'tool' : 'tools'} earned
+                </span>
               </p>
-              <div className="flex flex-wrap gap-1.5">
-                {PERSONAS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => onPersona(p.id)}
-                    className="rounded-full px-3 py-1.5 text-xs font-semibold"
-                    style={
-                      persona === p.id
-                        ? { background: 'var(--yellow)', color: '#090b0e', border: '1px solid var(--yellow)' }
-                        : { background: 'var(--surface-2)', color: 'var(--ink-2)', border: '1px solid var(--border)' }
-                    }
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          <input
-            required
-            type="email"
-            autoComplete="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
-            style={inputStyle}
-          />
-          <input
-            required
-            placeholder="ZIP code"
-            autoComplete="postal-code"
-            maxLength={5}
-            inputMode="numeric"
-            value={zip}
-            onChange={(e) => setZip(e.target.value.replace(/\D/g, ''))}
-            className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
-            style={inputStyle}
-          />
-          <button
-            type="submit"
-            disabled={!valid || status === 'submitting'}
-            className="rounded-xl py-3 text-sm font-bold mt-1"
-            style={{
-              background: 'var(--yellow)',
-              color: '#090b0e',
-              opacity: !valid || status === 'submitting' ? 0.6 : 1,
-            }}
-          >
-            {status === 'submitting' ? 'Sending…' : 'Match me with programs'}
-          </button>
-          {status === 'error' && (
-            <p className="text-xs" style={{ color: 'var(--red)' }}>
-              Something went wrong. Mind trying again?
+            )}
+            <p className="text-sm mb-1" style={{ color: 'var(--ink-2)' }}>
+              {ACCOUNTS_ON
+                ? "Save your toolbox and streak, and we'll email you when new rooms drop."
+                : "Get an email when new rooms drop."}
             </p>
-          )}
-          <p className="text-[11px] leading-snug" style={{ color: 'var(--ink-3)' }}>
-            By tapping, you agree we can share your email and ZIP with training programs near you.
-            {ACCOUNTS_ON && ' We’ll also email you a link that saves your game progress.'}{' '}
-            <a href="/privacy" target="_blank" rel="noopener" className="underline">
-              Privacy policy
-            </a>
-          </p>
-        </form>
+            <input
+              required
+              type="email"
+              autoComplete="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
+              style={inputStyle}
+            />
+            <SubmitButton
+              disabled={!isValidEmail(email)}
+              status={status}
+              label={ACCOUNTS_ON ? 'Save my progress' : 'Email me new rooms'}
+            />
+            <ErrorLine status={status} />
+            <p className="text-[11px] leading-snug" style={{ color: 'var(--ink-3)' }}>
+              {ACCOUNTS_ON && 'We’ll email you a sign-in link that saves your progress, plus game updates. '}
+              {!ACCOUNTS_ON && 'We’ll email you game updates. '}
+              Unsubscribe anytime.{' '}
+              <PrivacyLink />
+            </p>
+          </form>
+        )}
+
+        {step === 'program' && (
+          <form onSubmit={handleZipSubmit} className="flex flex-col gap-2.5">
+            <h3 className="text-lg font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              ✅ {ACCOUNTS_ON ? 'Saved! Check your email.' : "You're on the list!"}
+            </h3>
+            {onPersona && (
+              <div>
+                <p className="text-xs font-semibold mb-1.5" style={{ color: 'var(--ink-3)' }}>
+                  What brings you here? (optional)
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {PERSONAS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => onPersona(p.id)}
+                      className="rounded-full px-3 py-1.5 text-xs font-semibold"
+                      style={
+                        persona === p.id
+                          ? { background: 'var(--yellow)', color: '#090b0e', border: '1px solid var(--yellow)' }
+                          : { background: 'var(--surface-2)', color: 'var(--ink-2)', border: '1px solid var(--border)' }
+                      }
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="rounded-2xl p-4 mt-1 flex flex-col gap-2.5" style={{ background: 'var(--surface-2)', border: '1px solid var(--border)' }}>
+              <p className="text-sm font-semibold">⚡ Thinking about becoming an electrician?</p>
+              <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
+                You might be a natural. Get matched with electrician training programs near you. It's free.
+              </p>
+              <input
+                placeholder="ZIP code"
+                autoComplete="postal-code"
+                maxLength={5}
+                inputMode="numeric"
+                value={zip}
+                onChange={(e) => setZip(e.target.value.replace(/\D/g, ''))}
+                className="rounded-xl px-3.5 py-2.5 text-sm outline-none"
+                style={{ ...inputStyle, background: 'var(--surface)' }}
+              />
+              <SubmitButton disabled={!/^\d{5}$/.test(zip)} status={status} label="Match me with programs" />
+              <ErrorLine status={status} />
+              <p className="text-[11px] leading-snug" style={{ color: 'var(--ink-3)' }}>
+                By tapping, you agree we can share your email and ZIP with training programs near you. <PrivacyLink />
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onDone}
+              className="py-2 text-sm font-semibold"
+              style={{ color: 'var(--ink-2)' }}
+            >
+              No thanks, keep playing
+            </button>
+          </form>
+        )}
+
+        {step === 'matched' && (
+          <div className="flex flex-col gap-2.5 text-center py-2">
+            <div className="pop-in text-4xl">🎉</div>
+            <h3 className="text-lg font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              You're on the list!
+            </h3>
+            <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
+              We'll connect you with training programs near {zip}. Keep sharpening your eye in the meantime.
+            </p>
+            <button
+              type="button"
+              onClick={onDone}
+              className="rounded-xl py-3 text-sm font-bold mt-1"
+              style={{ background: 'var(--yellow)', color: '#090b0e' }}
+            >
+              Keep playing
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

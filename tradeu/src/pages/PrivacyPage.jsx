@@ -4,17 +4,17 @@ import { Link } from 'react-router-dom'
 // lead forms (Formspree), accounts (Supabase), the Meta Pixel, and game
 // progress in localStorage. Update it whenever any of those change.
 const CONTACT_EMAIL = 'hello@tradeuni.app'
-const EFFECTIVE_DATE = 'October 24, 2026'
+const EFFECTIVE_DATE = 'October 31, 2026'
 
 const SECTIONS = [
   {
     title: 'What we collect',
     items: [
       'What you type into our forms: your email, and depending on the form, your name, ZIP code, which trade interests you and where you are in deciding.',
-      'Your game results, such as your score in the intro rooms.',
+      'Your game results, such as your score in the intro rooms, and what brought you here if you tell us (DIY, hobby or studying to be an electrician).',
       'How you found us: if you arrived from an ad or link, the campaign tags in that link (for example utm_source).',
       'How you use the game: which rooms you start and finish, and taps on hints and buttons. These are sent to Meta through the Meta Pixel (see below).',
-      'Game progress (bolts, XP, completed lessons, streak) saved in your browser, and in your account if you sign in.',
+      'Game progress (bolts, XP, completed lessons, streak, daily results and toolbox) saved in your browser, and in your account if you sign in.',
     ],
   },
   {
@@ -29,7 +29,7 @@ const SECTIONS = [
   {
     title: 'Who we share it with',
     items: [
-      'Training programs. If you tap "Match me with programs" or ask to be matched on another form, we share your email, ZIP code, trade interest and score with trade schools and training programs near you. They may contact you about their programs, and they may pay us for the introduction. Under some state laws, that counts as a "sale" of personal information. You can opt out at any time (see "Your choices").',
+      'Training programs, only if you ask. Giving us your email to save your progress does not share it with anyone. If you tap "Match me with programs" or ask to be matched on another form, we share your email, ZIP code, trade interest, score and what brought you here with trade schools and training programs near you. They may contact you about their programs, and they may pay us for the introduction. Under some state laws, that counts as a "sale" of personal information. You can opt out at any time (see "Your choices").',
       'Meta (Facebook and Instagram). The Meta Pixel on this site tells Meta when you visit and what you do in the game, so we can measure and improve our ads. Meta may use this to show you ads. You can control this in your Facebook ad settings.',
       'Service providers that run the site for us: Formspree (receives form submissions), Supabase (accounts and saved progress), Amazon Web Services (hosting and email delivery). They only use your data to provide their service to us.',
       'If the law requires it, or to protect TradeUni and its users.',

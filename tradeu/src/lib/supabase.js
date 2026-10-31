@@ -3,9 +3,11 @@ import {
   loadBolts,
   loadCompletedLessonIds,
   loadXp,
+  mergeExtras,
   saveBolts,
   saveCompletedLessonIds,
   saveXp,
+  snapshotExtras,
 } from './progress'
 
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -30,13 +32,20 @@ export async function syncProgress(progress) {
   if (!supabase) return
   const { data } = await supabase.auth.getUser()
   if (!data.user) return
-  const { error } = await supabase.from('player_progress').upsert({
+  const row = {
     user_id: data.user.id,
     completed_lessons: progress.completedLessonIds,
     bolts: progress.bolts,
     xp: progress.xp,
+    extras: progress.extras,
     updated_at: new Date().toISOString(),
-  })
+  }
+  let { error } = await supabase.from('player_progress').upsert(row)
+  // Tables created before the `extras` column existed: save the rest.
+  if (error && /extras/.test(error.message ?? '')) {
+    delete row.extras
+    ;({ error } = await supabase.from('player_progress').upsert(row))
+  }
   if (error) throw error
 }
 
@@ -45,6 +54,7 @@ export async function syncLocalProgress() {
     completedLessonIds: loadCompletedLessonIds(),
     bolts: loadBolts(),
     xp: loadXp(),
+    extras: snapshotExtras(),
   })
 }
 
@@ -55,7 +65,7 @@ export async function restoreProgress() {
 
   const { data, error } = await supabase
     .from('player_progress')
-    .select('completed_lessons, bolts, xp')
+    .select('*') // '*' so a table without the extras column still works
     .eq('user_id', userData.user.id)
     .maybeSingle()
   if (error || !data) return false
@@ -66,5 +76,6 @@ export async function restoreProgress() {
   saveCompletedLessonIds(completed)
   saveBolts(bolts)
   saveXp(xp)
+  mergeExtras(data.extras)
   return true
 }
