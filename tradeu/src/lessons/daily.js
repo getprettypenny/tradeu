@@ -16,14 +16,16 @@ export function dailyNumber(dateKey) {
 }
 
 // A one-room lesson for the given day. No guide ring and no tutorial
-// copy: the room uses its `dailyNarrative` when it has one.
-export function dailyLesson(dateKey) {
+// copy: the room uses its `dailyNarrative` when it has one. `guided`
+// keeps the room's guide ring, for first-time players landing on
+// /daily straight from an ad.
+export function dailyLesson(dateKey, { guided = false } = {}) {
   const number = dailyNumber(dateKey)
   const room = rooms.find((q) => q.id === ROTATION[(number - 1) % ROTATION.length])
   return {
     id: 'daily',
     title: `Daily Inspection #${number}`,
     number,
-    questions: [{ ...room, narrative: room.dailyNarrative ?? room.narrative, guideHotspotId: undefined }],
+    questions: [{ ...room, narrative: room.dailyNarrative ?? room.narrative, guideHotspotId: guided ? room.guideHotspotId : undefined }],
   }
 }

@@ -4,6 +4,7 @@ import LandingPage from './pages/LandingPage'
 import GamePage from './pages/GamePage'
 import ToolsPage from './pages/ToolsPage'
 import PrivacyPage from './pages/PrivacyPage'
+import DailyPage from './pages/DailyPage'
 import { initPixel, trackPageView } from './lib/pixel'
 import { captureUtmParams } from './lib/utm'
 import { isSyncAvailable, restoreProgress, supabase, syncLocalProgress } from './lib/supabase'
@@ -59,6 +60,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/play" element={<GamePage />} />
+        <Route path="/daily" element={<DailyPage />} />
         <Route path="/challenge" element={<ChallengeRedirect />} />
         <Route path="/tools" element={<ToolsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />

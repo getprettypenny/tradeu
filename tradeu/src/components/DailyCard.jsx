@@ -16,7 +16,7 @@ export function shareText({ number, result, streakDays }) {
     `TradeUni Daily Inspection #${number}`,
     `${squares} ${result.correct}/${result.total}`,
     streakDays > 0 ? `🔥 ${streakDays}-day streak` : null,
-    'https://tradeuni.app/play?utm_source=share&utm_medium=daily',
+    'https://tradeuni.app/daily?utm_source=share&utm_medium=daily',
   ]
     .filter(Boolean)
     .join('\n')

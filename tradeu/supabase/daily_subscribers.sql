@@ -1,0 +1,31 @@
+-- Emails that asked for the Daily Inspection by email (the /daily page).
+-- Run in the Supabase dashboard: SQL Editor -> New query -> paste -> Run.
+-- Safe to run more than once.
+--
+-- Visitors (`anon`) can only ADD an email: they can't read, change or
+-- delete anyone's row. The daily sender reads the list with the
+-- service-role key, which skips row level security.
+
+create table if not exists public.daily_subscribers (
+  email text primary key,
+  created_at timestamptz not null default now(),
+  source text,
+  utm jsonb,
+  -- Goes in every email's unsubscribe link, so the link can't be guessed.
+  unsubscribe_token uuid not null default gen_random_uuid(),
+  unsubscribed_at timestamptz,
+  last_sent_on date
+);
+
+alter table public.daily_subscribers enable row level security;
+
+grant insert (email, source, utm) on public.daily_subscribers to anon, authenticated;
+
+drop policy if exists "Anyone can subscribe" on public.daily_subscribers;
+create policy "Anyone can subscribe"
+  on public.daily_subscribers for insert to anon, authenticated
+  with check (email ~* '^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
+-- Check: should show the table's columns.
+select column_name, data_type from information_schema.columns
+where table_schema = 'public' and table_name = 'daily_subscribers';

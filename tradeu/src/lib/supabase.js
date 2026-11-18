@@ -79,3 +79,13 @@ export async function restoreProgress() {
   mergeExtras(data.extras)
   return true
 }
+
+// Adds an email to the Daily Inspection list (supabase/daily_subscribers.sql).
+// Signing up twice is fine: the duplicate is ignored.
+export async function subscribeDaily({ email, source, utm }) {
+  if (!supabase) throw new Error('Supabase is not configured')
+  const { error } = await supabase
+    .from('daily_subscribers')
+    .insert({ email: email.trim().toLowerCase(), source, utm })
+  if (error && error.code !== '23505') throw error
+}
