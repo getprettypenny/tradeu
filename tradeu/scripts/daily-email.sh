@@ -27,8 +27,7 @@ case "${1:-}" in
     (cd "$tmp" && zip -q function.zip index.mjs)
     aws lambda update-function-code --region "$REGION" --function-name "$FUNCTION" \
       --zip-file "fileb://$tmp/function.zip" --query 'LastModified' --output text
-    aws lambda wait function-updated --region "$REGION" --function-name "$FUNCTION"
-    echo "Deployed."
+    echo "Deployed. Give it ~10 seconds before a test send."
     ;;
   test)
     to="${2:?Usage: $0 test you@example.com}"
