@@ -1,0 +1,120 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  TradeUni Daily Inspection email. A Lambda that emails today's room to
+  public.daily_subscribers every morning, plus the unsubscribe link.
+  Create this stack once in the CloudFormation console (us-east-1);
+  scripts/daily-email.sh then ships the code.
+
+Parameters:
+  SupabaseUrl:
+    Type: String
+    Description: Same as VITE_SUPABASE_URL in .env.local, e.g. https://abcd.supabase.co
+  SupabaseServiceKey:
+    Type: String
+    NoEcho: true
+    Description: Supabase > Project Settings > API keys > service_role (secret). Typed here only, never saved in the repo.
+  FromAddress:
+    Type: String
+    Default: TradeUni <hello@tradeuni.app>
+    Description: Sender. Its domain must be verified in SES.
+  MailingAddress:
+    Type: String
+    Description: Postal address for the email footer (required by CAN-SPAM).
+
+Resources:
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: tradeu-daily-email
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: send-and-self-lookup
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [ses:SendEmail, ses:SendRawEmail]
+                Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+              - Effect: Allow
+                Action: lambda:GetFunctionUrlConfig
+                Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:tradeu-daily-email
+
+  Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: tradeu-daily-email
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt FunctionRole.Arn
+      Timeout: 300
+      MemorySize: 256
+      Environment:
+        Variables:
+          SUPABASE_URL: !Ref SupabaseUrl
+          SUPABASE_SERVICE_KEY: !Ref SupabaseServiceKey
+          FROM_ADDRESS: !Ref FromAddress
+          MAILING_ADDRESS: !Ref MailingAddress
+          # The stack's own random id: scheduled and test runs must send it.
+          RUN_KEY: !Select [2, !Split ['/', !Ref AWS::StackId]]
+      Code:
+        # Placeholder until scripts/daily-email.sh uploads the real code.
+        ZipFile: |
+          exports.handler = async () => ({ statusCode: 503, body: 'Not deployed yet' })
+
+  FunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref Function
+      AuthType: NONE
+
+  FunctionUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: tradeu-daily-email-scheduler
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: scheduler.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: invoke
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt Function.Arn
+
+  MorningSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: tradeu-daily-email
+      Description: Daily Inspection email, 11:00 UTC (6am Eastern, 3am Pacific in winter)
+      ScheduleExpression: cron(0 11 * * ? *)
+      FlexibleTimeWindow: { Mode: 'OFF' }
+      Target:
+        Arn: !GetAtt Function.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: !Sub
+          - '{"action":"send","key":"${Key}"}'
+          - Key: !Select [2, !Split ['/', !Ref AWS::StackId]]
+
+Outputs:
+  UnsubscribeUrl:
+    Value: !GetAtt FunctionUrl.FunctionUrl

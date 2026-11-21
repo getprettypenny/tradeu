@@ -29,7 +29,7 @@ import {
 // already played today, or already signed up, skip what they've done.
 //
 // Pixel events, in funnel order:
-//   DailyLanding        page opened ({number, returning})
+//   DailyLanding        page opened ({number, returning, via})
 //   DailyStart          room shown
 //   DailyPlayed         first violation found on their own (optimize ads for this)
 //   DailyComplete       room cleared ({correct, total})
@@ -75,7 +75,10 @@ export default function DailyPage() {
   const [streakDays, setStreakDays] = useState(() => loadStreakStatus().days)
 
   useEffect(() => {
-    trackCustom('DailyLanding', { number: daily.number, returning })
+    // `via: 'email'` marks a player coming back from the morning email:
+    // the day-2 / day-7 return rate this test is about.
+    const via = new URLSearchParams(window.location.search).get('utm_source') ?? ''
+    trackCustom('DailyLanding', { number: daily.number, returning, via })
   }, [daily.number, returning])
 
   useEffect(() => {
