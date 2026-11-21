@@ -53,7 +53,7 @@ function PlugBadge({ state }) {
   )
 }
 
-export default function HomePath({ lessons, onSelect, bolts, xp = 0, header, toolbox, footer }) {
+export default function HomePath({ lessons, onSelect, bolts, header, toolbox, footer }) {
   const height = NODE_Y_START + (lessons.length - 1) * NODE_Y_GAP + 100
 
   return (
@@ -68,7 +68,6 @@ export default function HomePath({ lessons, onSelect, bolts, xp = 0, header, too
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold" style={{ color: 'var(--yellow)' }}>LVL {Math.floor(xp / 100) + 1}</span>
           <BoltCounter total={bolts} pulseKey={0} />
         </div>
       </div>

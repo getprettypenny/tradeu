@@ -10,10 +10,10 @@ function untilMidnight() {
 
 // Wordle-style result: one bolt per violation found on your own, a gray
 // square for each one "Show me" gave away.
-export function shareText({ number, result, streakDays }) {
+export function shareText({ number, title, result, streakDays }) {
   const squares = '⚡'.repeat(result.correct) + '⬜'.repeat(result.total - result.correct)
   return [
-    `TradeUni Daily Inspection #${number}`,
+    `TradeUni ${title ?? `Daily Inspection #${number}`}`,
     `${squares} ${result.correct}/${result.total}`,
     streakDays > 0 ? `🔥 ${streakDays}-day streak` : null,
     'https://tradeuni.app/daily?utm_source=share&utm_medium=daily',
@@ -27,11 +27,11 @@ export function shareText({ number, result, streakDays }) {
 // with a share button and a countdown to tomorrow's.
 export default function DailyCard({ daily, result, streak, onStart, onShare }) {
   const [shareState, setShareState] = useState('idle') // idle | copied
-  const room = daily.questions[0]
-  const violations = room.hotspots.filter((h) => h.isViolation).length
+  const roomNames = daily.questions.map((q) => q.jobLabel.replace(/^Job:\s*/, '')).join(' + ')
+  const violations = daily.questions.flatMap((q) => q.hotspots).filter((h) => h.isViolation).length
 
   async function handleShare() {
-    const text = shareText({ number: daily.number, result, streakDays: streak.days })
+    const text = shareText({ number: daily.number, title: daily.title, result, streakDays: streak.days })
     try {
       if (navigator.share) {
         await navigator.share({ text })
@@ -79,10 +79,11 @@ export default function DailyCard({ daily, result, streak, onStart, onShare }) {
       </div>
 
       <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--ink-3)' }}>
-        Daily Inspection #{daily.number}
+        {daily.inspectionDay ? '⭐ ' : ''}
+        {daily.title}
       </p>
       <h2 className="text-lg font-semibold mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-        {room.jobLabel.replace(/^Job:\s*/, '')}
+        {roomNames}
       </h2>
 
       {result ? (
@@ -102,7 +103,9 @@ export default function DailyCard({ daily, result, streak, onStart, onShare }) {
       ) : (
         <>
           <p className="text-sm mb-3" style={{ color: 'var(--ink-2)' }}>
-            {violations} hidden {violations === 1 ? 'violation' : 'violations'}. A new room every day.
+            {daily.inspectionDay
+              ? `Saturday Inspection Day: 2 rooms, ${violations} violations, double XP.`
+              : `${violations} hidden ${violations === 1 ? 'violation' : 'violations'}. A new room every day.`}
           </p>
           <button
             type="button"

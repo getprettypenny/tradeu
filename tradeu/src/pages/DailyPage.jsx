@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Lesson from '../components/Lesson'
 import ToolReward from '../components/ToolReward'
+import RankCard from '../components/RankCard'
+import { addXp, dailyXp } from '../lib/ranks'
 import { shareText } from '../components/DailyCard'
-import { dailyLesson } from '../lessons/daily'
+import { dailyLesson, dailyToolKey } from '../lessons/daily'
 import { earnTool, STREAK_MILESTONES } from '../lib/toolbox'
 import { captureLead } from '../lib/leads'
 import { getUtmParams } from '../lib/utm'
@@ -11,6 +13,7 @@ import { isSyncAvailable, subscribeDaily } from '../lib/supabase'
 import { trackCustom } from '../lib/pixel'
 import {
   loadBolts,
+  loadXp,
   saveBolts,
   loadDailyResult,
   saveDailyResult,
@@ -62,7 +65,9 @@ export default function DailyPage() {
   const [result, setResult] = useState(() => loadDailyResult(today))
   const [phase, setPhase] = useState(() => (loadDailyResult(today) ? 'after' : 'play')) // play | after
   const [subscribed, setSubscribed] = useState(() => loadSubscribed())
-  const [reward, setReward] = useState(null)
+  const [rewards, setRewards] = useState([])
+  const [xp, setXp] = useState(() => loadXp())
+  const [promotedTo, setPromotedTo] = useState(null)
   const [bolts, setBolts] = useState(() => loadBolts())
   const [boltPulse, setBoltPulse] = useState(0)
   const [streak, setStreak] = useState(0)
@@ -83,6 +88,12 @@ export default function DailyPage() {
     if (!result) {
       saveDailyResult(today, score)
       setResult(score)
+      const award = addXp(dailyXp(daily.questions.length, score))
+      setXp(award.xp)
+      if (award.promotedTo) {
+        setPromotedTo(award.promotedTo)
+        trackCustom('RankUp', { rank: award.promotedTo.title })
+      }
     }
     recordPlaySession()
     const status = loadStreakStatus()
@@ -91,17 +102,17 @@ export default function DailyPage() {
     trackCustom('DailyComplete', { number: daily.number, correct: score.correct, total: score.total })
   }
 
-  function handleRoomCleared() {
-    const earned = earnTool(`daily:${today}`)
+  function handleRoomCleared(question) {
+    const earned = earnTool(dailyToolKey(today, daily, question))
     if (earned) {
-      setReward(earned)
+      setRewards((prev) => [...prev, earned])
       trackCustom('ToolEarned', { tool: earned.tool.id, count: earned.count })
     }
     return earned
   }
 
-  function handleFind(_index, found, _total, revealed) {
-    if (found === 1 && !revealed) trackCustom('DailyPlayed', { number: daily.number })
+  function handleFind(index, found, _total, revealed) {
+    if (index === 0 && found === 1 && !revealed) trackCustom('DailyPlayed', { number: daily.number })
   }
 
   function handleEarnBolt() {
@@ -153,7 +164,8 @@ export default function DailyPage() {
   return frame(
     <div className="flex flex-col gap-4 px-5 py-8">
       <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--ink-3)' }}>
-        Daily Inspection #{daily.number}
+        {daily.inspectionDay ? '⭐ ' : ''}
+        {daily.title}
       </p>
       <h1 className="text-2xl font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
         {result?.correct === result?.total
@@ -165,7 +177,6 @@ export default function DailyPage() {
           🔥 {streakDays}-day streak
         </p>
       )}
-      {reward && <ToolReward reward={reward} />}
 
       {subscribed ? (
         <SeeYouTomorrow />
@@ -173,7 +184,12 @@ export default function DailyPage() {
         <DailySignup number={daily.number} result={result} onSubscribed={() => setSubscribed(true)} />
       )}
 
-      {result && <ShareButton number={daily.number} result={result} streakDays={streakDays} />}
+      {rewards.map((r) => (
+        <ToolReward key={r.tool.id} reward={r} />
+      ))}
+      <RankCard xp={xp} promotedTo={promotedTo} className="" />
+
+      {result && <ShareButton number={daily.number} title={daily.title} result={result} streakDays={streakDays} />}
 
       <Link
         to="/play"
@@ -274,10 +290,10 @@ function DailySignup({ number, result, onSubscribed }) {
   )
 }
 
-function ShareButton({ number, result, streakDays }) {
+function ShareButton({ number, title, result, streakDays }) {
   const [copied, setCopied] = useState(false)
   async function handleShare() {
-    const text = shareText({ number, result, streakDays })
+    const text = shareText({ number, title, result, streakDays })
     try {
       if (navigator.share) {
         await navigator.share({ text })

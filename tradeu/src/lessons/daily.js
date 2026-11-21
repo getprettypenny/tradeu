@@ -15,17 +15,36 @@ export function dailyNumber(dateKey) {
   return Math.max(1, daysBetween(FIRST_DAY, dateKey) + 1)
 }
 
-// A one-room lesson for the given day. No guide ring and no tutorial
-// copy: the room uses its `dailyNarrative` when it has one. `guided`
-// keeps the room's guide ring, for first-time players landing on
-// /daily straight from an ad.
+// Saturdays are Inspection Day: two rooms back to back (today's and the
+// next one in the rotation), worth double XP and two tools.
+export function isInspectionDay(dateKey) {
+  return new Date(`${dateKey}T12:00:00`).getDay() === 6
+}
+
+function dailyRoom(index, guided) {
+  const room = rooms.find((q) => q.id === ROTATION[index % ROTATION.length])
+  return { ...room, narrative: room.dailyNarrative ?? room.narrative, guideHotspotId: guided ? room.guideHotspotId : undefined }
+}
+
+// Today's lesson: one room, or two on Inspection Day. No guide ring and
+// no tutorial copy: a room uses its `dailyNarrative` when it has one.
+// `guided` keeps the first room's guide ring, for first-time players
+// landing on /daily straight from an ad.
 export function dailyLesson(dateKey, { guided = false } = {}) {
   const number = dailyNumber(dateKey)
-  const room = rooms.find((q) => q.id === ROTATION[(number - 1) % ROTATION.length])
+  const inspectionDay = isInspectionDay(dateKey)
+  const questions = [dailyRoom(number - 1, guided)]
+  if (inspectionDay) questions.push(dailyRoom(number, false))
   return {
     id: 'daily',
-    title: `Daily Inspection #${number}`,
+    title: inspectionDay ? `Inspection Day #${number}` : `Daily Inspection #${number}`,
     number,
-    questions: [{ ...room, narrative: room.dailyNarrative ?? room.narrative, guideHotspotId: guided ? room.guideHotspotId : undefined }],
+    inspectionDay,
+    questions,
   }
+}
+
+// The toolbox key a cleared daily room earns: one per room per day.
+export function dailyToolKey(dateKey, daily, question) {
+  return question.id === daily.questions[0].id ? `daily:${dateKey}` : `daily:${dateKey}:${question.id}`
 }

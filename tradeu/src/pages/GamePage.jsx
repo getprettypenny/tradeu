@@ -7,10 +7,12 @@ import CaptureSheet from '../components/CaptureSheet'
 import ToolsTeaser from '../components/ToolsTeaser'
 import DailyCard from '../components/DailyCard'
 import Toolbox from '../components/Toolbox'
+import RankCard from '../components/RankCard'
+import { addXp, dailyXp, XP_LESSON } from '../lib/ranks'
 import { earnTool, loadTools, STREAK_MILESTONES } from '../lib/toolbox'
 import { electricalBasicsLesson, adIntroLesson } from '../lessons/electricalBasics'
 import { oldHouseLesson } from '../lessons/oldHouse'
-import { dailyLesson } from '../lessons/daily'
+import { dailyLesson, dailyToolKey } from '../lessons/daily'
 import { knowYourWiresLesson } from '../lessons/knowYourWires'
 import { gfciAfciLesson } from '../lessons/gfciAfci'
 import {
@@ -19,7 +21,6 @@ import {
   loadBolts,
   saveBolts,
   loadXp,
-  saveXp,
   loadLeadCaptured,
   saveLeadCaptured,
   recordPlaySession,
@@ -97,6 +98,18 @@ export default function GamePage() {
   }
   const earnRoom = (question) => earn(`room:${question.id}`)
 
+  // Career ladder (lib/ranks.js). A promotion shows on the rank card
+  // the next time they're home.
+  const [promotedTo, setPromotedTo] = useState(null)
+  function awardXp(amount) {
+    const { xp: total, promotedTo: rank } = addXp(amount)
+    setXp(total)
+    if (rank) {
+      setPromotedTo(rank)
+      trackCustom('RankUp', { rank: rank.title })
+    }
+  }
+
   // The speed-combo streak spans whichever lessons get played in one
   // visit -- no single lesson has 10 scoreable items on its own
   // (electrical-basics tops out at 6, the quizzes at 5 each), so
@@ -158,11 +171,7 @@ export default function GamePage() {
     const next = [...completedLessonIds, lessonId]
     setCompletedLessonIds(next)
     saveCompletedLessonIds(next)
-    setXp((current) => {
-      const nextXp = current + 50
-      saveXp(nextXp)
-      return nextXp
-    })
+    awardXp(XP_LESSON)
     recordPlaySession()
     setStreakStatus(loadStreakStatus())
   }
@@ -177,6 +186,7 @@ export default function GamePage() {
     if (!dailyResult) {
       saveDailyResult(today, score)
       setDailyResult(score)
+      awardXp(dailyXp(daily.questions.length, score))
     }
     recordPlaySession()
     const status = loadStreakStatus()
@@ -369,7 +379,7 @@ export default function GamePage() {
         lesson={daily}
         onExit={() => setDailyOpen(false)}
         onComplete={handleDailyComplete}
-        onRoomCleared={() => earn(`daily:${today}`)}
+        onRoomCleared={(question) => earn(dailyToolKey(today, daily, question))}
         bolts={bolts}
         boltPulse={boltPulse}
         onEarnBolt={handleEarnBolt}
@@ -402,7 +412,6 @@ export default function GamePage() {
         lessons={lessonsWithStatus}
         onSelect={handleSelect}
         bolts={bolts}
-        xp={xp}
         header={
           <DailyCard
             daily={daily}
@@ -412,7 +421,12 @@ export default function GamePage() {
             onShare={handleDailyShare}
           />
         }
-        toolbox={<Toolbox tools={tools} />}
+        toolbox={
+          <>
+            <RankCard xp={xp} promotedTo={promotedTo} />
+            <Toolbox tools={tools} />
+          </>
+        }
         footer={
           <>
             <ToolsTeaser />
