@@ -19,6 +19,9 @@ create table if not exists public.daily_subscribers (
 
 alter table public.daily_subscribers enable row level security;
 
+-- Supabase gives new tables full access by default; take that back,
+-- then allow only adding an email (plus where it came from).
+revoke all on public.daily_subscribers from anon, authenticated;
 grant insert (email, source, utm) on public.daily_subscribers to anon, authenticated;
 
 drop policy if exists "Anyone can subscribe" on public.daily_subscribers;
