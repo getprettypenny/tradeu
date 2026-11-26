@@ -46,7 +46,9 @@ async function supabase(path, init = {}) {
     ...init,
     headers: {
       apikey: SUPABASE_SERVICE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
+      // Legacy service_role keys are JWTs and go in Authorization too; the
+      // newer sb_secret_ keys must not (they aren't JWTs).
+      ...(SUPABASE_SERVICE_KEY.startsWith('eyJ') ? { Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` } : {}),
       'Content-Type': 'application/json',
       ...init.headers,
     },
