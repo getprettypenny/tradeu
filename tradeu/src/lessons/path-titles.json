@@ -1,16 +1,125 @@
 {
-  "length": 25,
+  "length": 30,
   "days": [
-    { "title": "Your first job: the bathroom", "teaser": "One outlet in here would fail inspection. Can you find it?" },
-    { "title": "Volts, amps and watts", "teaser": "The three numbers behind everything you plug in." },
-    { "title": "The kitchen", "teaser": "Two mistakes are hiding next to the sink and stove." },
-    { "title": "Why breakers trip", "teaser": "What a breaker is really protecting, and why you can't just upsize it." },
-    { "title": "Know your wires", "teaser": "Black, white, green, bare. Which one can hurt you?" },
-    { "title": "The garage workshop", "teaser": "Garages hide some of the most common violations." },
-    { "title": "GFCI and AFCI", "teaser": "Two kinds of protection: one stops shocks, one stops fires." },
-    { "title": "The bedroom", "teaser": "A ceiling fan upgrade. Did they do it right?" },
-    { "title": "Old house: the living room", "teaser": "No ground wires. A modern-looking outlet can be the unsafe one." },
-    { "title": "Old house: the bathroom", "teaser": "1950s wiring meets a wet room." },
-    { "title": "Old house: the basement", "teaser": "Fuses, cords and knob-and-tube. What stays and what goes?" }
+    {
+      "title": "Your first job: the bathroom",
+      "teaser": "One outlet in here would fail inspection. Can you find it?"
+    },
+    {
+      "title": "Volts, amps and watts",
+      "teaser": "The three numbers behind everything you plug in."
+    },
+    {
+      "title": "The kitchen",
+      "teaser": "Two mistakes are hiding next to the sink and stove."
+    },
+    {
+      "title": "Why breakers trip",
+      "teaser": "What a breaker is really protecting, and why you can't just upsize it."
+    },
+    {
+      "title": "Know your wires",
+      "teaser": "Black, white, green, bare. Which one can hurt you?"
+    },
+    {
+      "title": "The garage workshop",
+      "teaser": "Garages hide some of the most common violations."
+    },
+    {
+      "title": "GFCI and AFCI",
+      "teaser": "Two kinds of protection: one stops shocks, one stops fires."
+    },
+    {
+      "title": "The bedroom",
+      "teaser": "A ceiling fan upgrade. Did they do it right?"
+    },
+    {
+      "title": "Old house: the living room",
+      "teaser": "No ground wires. A modern-looking outlet can be the unsafe one."
+    },
+    {
+      "title": "Old house: the bathroom",
+      "teaser": "1950s wiring meets a wet room."
+    },
+    {
+      "title": "Old house: the basement",
+      "teaser": "Fuses, cords and knob-and-tube. What stays and what goes?"
+    },
+    {
+      "title": "Reading the breaker panel",
+      "teaser": "The main breaker, double-pole breakers, and why the labels matter."
+    },
+    {
+      "title": "Outlets up close",
+      "teaser": "Brass screws, silver screws, and why one slot is taller."
+    },
+    {
+      "title": "Switches",
+      "teaser": "How one light gets switched from two places, or three."
+    },
+    {
+      "title": "Wire size",
+      "teaser": "Why a smaller number means a thicker wire, and the three sizes every electrician knows."
+    },
+    {
+      "title": "Boxes and connections",
+      "teaser": "Where splices go, and the box the drywaller buried."
+    },
+    {
+      "title": "Grounding",
+      "teaser": "What the ground wire really does when something goes wrong."
+    },
+    {
+      "title": "Kitchen rules",
+      "teaser": "Counter circuits, outlet spacing, and the fridge that trips everything."
+    },
+    {
+      "title": "Bathroom rules",
+      "teaser": "20-amp circuits, outlets by the sink, and what never goes in the shower."
+    },
+    {
+      "title": "Outdoors and the garage",
+      "teaser": "Rain, hoses and concrete floors. What outdoor outlets need."
+    },
+    {
+      "title": "Lights and fans",
+      "teaser": "Fan boxes, recessed lights in insulation, and flickering LEDs."
+    },
+    {
+      "title": "240-volt appliances",
+      "teaser": "Dryers, ranges and EV chargers: the big circuits."
+    },
+    {
+      "title": "Tools of the trade",
+      "teaser": "The testers and meters electricians use, and lockout/tagout."
+    },
+    {
+      "title": "Shock safety",
+      "teaser": "How much current it takes, why water matters, and what to do in an emergency."
+    },
+    {
+      "title": "Troubleshooting",
+      "teaser": "Dead outlets, instant trips and warm covers. Think like a pro."
+    },
+    {
+      "title": "Old wiring",
+      "teaser": "Knob-and-tube, aluminum and two-prong outlets: what’s safe and what isn’t."
+    },
+    {
+      "title": "Permits and inspections",
+      "teaser": "Why permits exist, and who has the final word."
+    },
+    {
+      "title": "Becoming an electrician",
+      "teaser": "Apprentice, journeyman, master: how people actually get into the trade."
+    },
+    {
+      "title": "Final review",
+      "teaser": "The biggest lessons from the last four weeks, in four questions."
+    },
+    {
+      "title": "Final inspection",
+      "teaser": "Day 30. Pass the final inspection and finish the course. 🎓"
+    }
   ]
 }

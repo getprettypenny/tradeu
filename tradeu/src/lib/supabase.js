@@ -82,7 +82,7 @@ export async function restoreProgress() {
 
 // Adds an email to the Daily Inspection list (supabase/daily_subscribers.sql).
 // Signing up twice is fine: the duplicate is ignored.
-// `pathStart` (YYYY-MM-DD) marks a 25-day path player; the email then
+// `pathStart` (YYYY-MM-DD) marks a 30-day path player; the email then
 // sends their next day instead of the shared daily room.
 export async function subscribeDaily({ email, source, utm, pathStart }) {
   if (!supabase) throw new Error('Supabase is not configured')

@@ -10,7 +10,7 @@ import { addXp, dailyXp } from '../lib/ranks'
 import { trackCustom } from '../lib/pixel'
 import { loadBolts, saveBolts, loadXp, loadStreakStatus, recordPlaySession, todayKey } from '../lib/progress'
 
-// "25 Days of Electricity" (/learn), the ad landing page for the drip
+// "30 Days of Electricity" (/learn), the ad landing page for the drip
 // course. A new visitor lands straight in Day 1, with no home screen in
 // front of the game. After each day: "Day N+1 unlocks tomorrow, want it
 // by email?" The morning email links back with ?day=N, which also
@@ -23,6 +23,7 @@ import { loadBolts, saveBolts, loadXp, loadStreakStatus, recordPlaySession, toda
 //   PathDayComplete   a day finished ({day, correct, total})
 //   PathSignupShown   the email ask appeared ({day})
 //   PathSignup        email sent ({day}, plus Meta's standard Lead)
+//   PathFinished      Day 30 done
 
 // Where this visit starts: the stored path, or a new one. A ?day=N link
 // on a fresh device backdates the start so day N is today's.
@@ -101,6 +102,7 @@ export default function LearnPage() {
     const status = loadStreakStatus()
     STREAK_MILESTONES.filter((m) => status.days >= m).forEach((m) => earnTool(`streak:${m}`))
     trackCustom('PathDayComplete', { day, correct: score.correct, total: score.total })
+    if (day === PATH_LENGTH) trackCustom('PathFinished', { correct: score.correct, total: score.total })
     setPending({ day, score, promotedTo, streakDays: status.days })
   }
 
@@ -178,11 +180,17 @@ export default function LearnPage() {
     return frame(
       <div className="flex flex-col gap-4 px-5 py-8">
         <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--ink-3)' }}>
-          25 Days of Electricity
+          {PATH_LENGTH} Days of Electricity
         </p>
         <h1 className="text-2xl font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-          Day {day} done! ✅
+          {day === PATH_LENGTH ? `🎓 You finished all ${PATH_LENGTH} days!` : `Day ${day} done! ✅`}
         </h1>
+        {day === PATH_LENGTH && (
+          <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
+            Volts and amps, panels, grounding, GFCI, old wiring, permits. You can walk into a room and spot what an
+            inspector would flag. That’s a real head start if you ever want to do this for a living.
+          </p>
+        )}
         {score && (
           <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
             {score.correct}/{score.total} on your own.
@@ -201,7 +209,7 @@ export default function LearnPage() {
           ) : (
             <EmailSignup
               heading={`📬 Day ${day + 1} unlocks tomorrow.`}
-              body={`${nextTitle ? `Next up: ${nextTitle}. ` : ''}Get each day in your inbox: one 2-minute lesson every morning for 25 days.`}
+              body={`${nextTitle ? `Next up: ${nextTitle}. ` : ''}Get each day in your inbox: one 2-minute lesson every morning for ${PATH_LENGTH} days.`}
               button={`Send me Day ${day + 1}`}
               lead={{ source: 'path-signup', day, score: score ? `${score.correct}/${score.total}` : '' }}
               list="path"
@@ -226,7 +234,7 @@ export default function LearnPage() {
           className="w-full rounded-xl py-3 text-sm font-bold"
           style={{ background: 'transparent', color: 'var(--ink)', border: '2px solid var(--ink)' }}
         >
-          See my 25 days
+          See my {PATH_LENGTH} days
         </button>
       </div>,
     )
@@ -252,7 +260,7 @@ function PathHome({ path, unlocked, nextDay, onStart }) {
     <div className="flex-1 flex flex-col overflow-y-auto px-5 py-8 gap-4">
       <div>
         <h1 className="text-2xl font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-          ⚡ 25 Days of Electricity
+          ⚡ {PATH_LENGTH} Days of Electricity
         </h1>
         <p className="text-sm mt-1" style={{ color: 'var(--ink-2)' }}>
           One short lesson a day. Start as a beginner, finish thinking like an inspector.
@@ -297,7 +305,7 @@ function PathHome({ path, unlocked, nextDay, onStart }) {
         ) : (
           <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
             {doneCount >= PATH_LENGTH
-              ? '🎉 All 25 days done. You think like an inspector now.'
+              ? `🎉 All ${PATH_LENGTH} days done. You think like an inspector now.`
               : `✅ You're all caught up.${tomorrow ? ` Tomorrow: ${tomorrow.shortTitle}.` : ''}`}
           </p>
         )}

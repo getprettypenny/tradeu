@@ -110,7 +110,7 @@ function content(today) {
   }
 }
 
-// A 25-day path subscriber's email for their day `n` (they started on
+// A path subscriber's email for their day `n` (they started on
 // day 1 at signup, so the first email is day 2).
 function pathContent(n) {
   const meta = PATH.days[n - 1]
@@ -120,7 +120,7 @@ function pathContent(n) {
     line: meta.teaser,
     button: `Start Day ${n}`,
     link: `${SITE}/learn?day=${n}&utm_source=email&utm_medium=path&utm_campaign=path-email&utm_content=day${n}`,
-    footer: 'You get this because you started 25 Days of Electricity on TradeUni.',
+    footer: `You get this because you started ${PATH.length} Days of Electricity on TradeUni.`,
   }
 }
 

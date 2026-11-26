@@ -4,8 +4,9 @@ import { knowYourWiresLesson } from './knowYourWires'
 import { gfciAfciLesson } from './gfciAfci'
 import { daysBetween } from '../lib/progress'
 import titles from './path-titles.json'
+import { LATER_DAYS } from './pathDays'
 
-// "25 Days of Electricity": a drip course anyone can start any day.
+// "30 Days of Electricity": a drip course anyone can start any day.
 // Day 1 is the day they start; each new day unlocks one lesson, and the
 // morning email (aws/daily-email) links to it. Missed days stay open to
 // catch up, but nothing unlocks early: the daily pull is the point.
@@ -167,6 +168,7 @@ const DAYS = [
   [room(oldHouseLesson, 'old-living')],
   [room(oldHouseLesson, 'old-bathroom')],
   [room(oldHouseLesson, 'old-basement')],
+  ...LATER_DAYS,
 ]
 
 // How many days have content right now (≤ PATH_LENGTH).
