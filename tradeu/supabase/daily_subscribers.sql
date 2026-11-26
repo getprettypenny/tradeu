@@ -23,6 +23,9 @@ alter table public.daily_subscribers enable row level security;
 -- then allow only adding an email (plus where it came from).
 revoke all on public.daily_subscribers from anon, authenticated;
 grant insert (email, source, utm) on public.daily_subscribers to anon, authenticated;
+-- The daily email sender (service key) reads the list and marks sends
+-- and unsubscribes. Newer Supabase projects don't grant this by default.
+grant select, update on public.daily_subscribers to service_role;
 
 drop policy if exists "Anyone can subscribe" on public.daily_subscribers;
 create policy "Anyone can subscribe"
