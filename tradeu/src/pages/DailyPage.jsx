@@ -3,13 +3,11 @@ import { Link } from 'react-router-dom'
 import Lesson from '../components/Lesson'
 import ToolReward from '../components/ToolReward'
 import RankCard from '../components/RankCard'
+import EmailSignup, { loadSubscribed } from '../components/EmailSignup'
 import { addXp, dailyXp } from '../lib/ranks'
 import { shareText } from '../components/DailyCard'
 import { dailyLesson, dailyToolKey } from '../lessons/daily'
 import { earnTool, STREAK_MILESTONES } from '../lib/toolbox'
-import { captureLead } from '../lib/leads'
-import { getUtmParams } from '../lib/utm'
-import { isSyncAvailable, subscribeDaily } from '../lib/supabase'
 import { trackCustom } from '../lib/pixel'
 import {
   loadBolts,
@@ -36,26 +34,6 @@ import {
 //   DailySignupShown    the email ask appeared
 //   DailySignup         email sent (plus Meta's standard Lead)
 //   DailyShare          shared the result ({method})
-const SUBSCRIBED_KEY = 'tradeu:daily-subscribed'
-
-function loadSubscribed() {
-  try {
-    return localStorage.getItem(SUBSCRIBED_KEY) === 'true'
-  } catch {
-    return false
-  }
-}
-
-function saveSubscribed() {
-  try {
-    localStorage.setItem(SUBSCRIBED_KEY, 'true')
-  } catch {
-    // storage blocked: they'll just see the ask again next visit
-  }
-}
-
-const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-
 export default function DailyPage() {
   const [today] = useState(() => todayKey())
   // Read before the room mounts (it counts itself as seen). A first-time
@@ -184,7 +162,16 @@ export default function DailyPage() {
       {subscribed ? (
         <SeeYouTomorrow />
       ) : (
-        <DailySignup number={daily.number} result={result} onSubscribed={() => setSubscribed(true)} />
+        <EmailSignup
+          heading="⚡ A new room drops every morning."
+          body="Want tomorrow's in your inbox? A 2-minute puzzle a day, and your streak keeps going."
+          button="Send me tomorrow's room"
+          lead={{ source: 'daily-signup', daily: daily.number, score: result ? `${result.correct}/${result.total}` : '' }}
+          list="daily"
+          event="DailySignup"
+          eventParams={{ number: daily.number }}
+          onSubscribed={() => setSubscribed(true)}
+        />
       )}
 
       {rewards.map((r) => (
@@ -213,83 +200,6 @@ function SeeYouTomorrow() {
         Tomorrow's room lands in your inbox in the morning. Keep your streak going!
       </p>
     </div>
-  )
-}
-
-function DailySignup({ number, result, onSubscribed }) {
-  const [email, setEmail] = useState('')
-  const [status, setStatus] = useState('idle') // idle | submitting | error
-
-  async function handleSubmit(e) {
-    e.preventDefault()
-    if (!isValidEmail(email)) return
-    setStatus('submitting')
-    try {
-      // The Formspree copy is the one that must succeed; the Supabase
-      // list is what the daily email reads, so try it too, but a hiccup
-      // there shouldn't lose the signup (it's recoverable from Formspree).
-      await captureLead({
-        email,
-        source: 'daily-signup',
-        trade: 'electrical',
-        daily: number,
-        score: result ? `${result.correct}/${result.total}` : '',
-      })
-      if (isSyncAvailable()) {
-        await subscribeDaily({ email, source: 'daily', utm: getUtmParams() }).catch(() => {})
-      }
-      saveSubscribed()
-      trackCustom('DailySignup', { number })
-      onSubscribed()
-    } catch {
-      setStatus('error')
-    }
-  }
-
-  const off = status === 'submitting'
-  return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-2xl p-4 flex flex-col gap-3"
-      style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
-    >
-      <div>
-        <p className="text-base font-bold">⚡ A new room drops every morning.</p>
-        <p className="text-sm mt-1" style={{ color: 'var(--ink-2)' }}>
-          Want tomorrow's in your inbox? One email a day, a 2-minute puzzle, and your streak keeps going.
-        </p>
-      </div>
-      <input
-        type="email"
-        inputMode="email"
-        autoComplete="email"
-        required
-        placeholder="you@email.com"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="rounded-xl px-4 py-3 text-base"
-        style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--ink)' }}
-      />
-      <button
-        type="submit"
-        disabled={off}
-        className="rounded-xl py-3 text-sm font-bold"
-        style={{ background: 'var(--yellow)', color: '#090b0e', opacity: off ? 0.6 : 1 }}
-      >
-        {off ? 'Sending…' : "Send me tomorrow's room"}
-      </button>
-      {status === 'error' && (
-        <p className="text-xs" style={{ color: 'var(--red)' }}>
-          Something went wrong. Mind trying again?
-        </p>
-      )}
-      <p className="text-[11px] leading-snug" style={{ color: 'var(--ink-3)' }}>
-        Daily puzzle emails plus a sign-in link to save your progress. Unsubscribe anytime.{' '}
-        <a href="/privacy" target="_blank" rel="noopener" className="underline">
-          Privacy policy
-        </a>
-      </p>
-    </form>
   )
 }
 

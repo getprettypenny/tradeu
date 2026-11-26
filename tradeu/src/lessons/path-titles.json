@@ -1,0 +1,16 @@
+{
+  "length": 25,
+  "days": [
+    { "title": "Your first job: the bathroom", "teaser": "One outlet in here would fail inspection. Can you find it?" },
+    { "title": "Volts, amps and watts", "teaser": "The three numbers behind everything you plug in." },
+    { "title": "The kitchen", "teaser": "Two mistakes are hiding next to the sink and stove." },
+    { "title": "Why breakers trip", "teaser": "What a breaker is really protecting, and why you can't just upsize it." },
+    { "title": "Know your wires", "teaser": "Black, white, green, bare. Which one can hurt you?" },
+    { "title": "The garage workshop", "teaser": "Garages hide some of the most common violations." },
+    { "title": "GFCI and AFCI", "teaser": "Two kinds of protection: one stops shocks, one stops fires." },
+    { "title": "The bedroom", "teaser": "A ceiling fan upgrade. Did they do it right?" },
+    { "title": "Old house: the living room", "teaser": "No ground wires. A modern-looking outlet can be the unsafe one." },
+    { "title": "Old house: the bathroom", "teaser": "1950s wiring meets a wet room." },
+    { "title": "Old house: the basement", "teaser": "Fuses, cords and knob-and-tube. What stays and what goes?" }
+  ]
+}

@@ -17,12 +17,16 @@ create table if not exists public.daily_subscribers (
   last_sent_on date
 );
 
+-- 25 Days of Electricity: the day a path player started (their Day 1).
+-- Set for path signups only; the email sends them their next day.
+alter table public.daily_subscribers add column if not exists path_start date;
+
 alter table public.daily_subscribers enable row level security;
 
 -- Supabase gives new tables full access by default; take that back,
 -- then allow only adding an email (plus where it came from).
 revoke all on public.daily_subscribers from anon, authenticated;
-grant insert (email, source, utm) on public.daily_subscribers to anon, authenticated;
+grant insert (email, source, utm, path_start) on public.daily_subscribers to anon, authenticated;
 -- The daily email sender (service key) reads the list and marks sends
 -- and unsubscribes. Newer Supabase projects don't grant this by default.
 grant select, update on public.daily_subscribers to service_role;

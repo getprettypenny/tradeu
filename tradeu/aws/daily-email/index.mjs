@@ -12,6 +12,10 @@
 // the function can't trigger a mailing.
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2'
 import { LambdaClient, GetFunctionUrlConfigCommand } from '@aws-sdk/client-lambda'
+import { readFileSync } from 'node:fs'
+
+// Copied from src/lessons/path-titles.json by scripts/daily-email.sh.
+const PATH = JSON.parse(readFileSync(new URL('./path-titles.json', import.meta.url), 'utf8'))
 
 const { SUPABASE_URL, SUPABASE_SERVICE_KEY, FROM_ADDRESS, MAILING_ADDRESS, RUN_KEY, AWS_LAMBDA_FUNCTION_NAME } = process.env
 
@@ -59,7 +63,7 @@ async function supabase(path, init = {}) {
 
 const dueToday = (today) =>
   supabase(
-    `daily_subscribers?select=email,unsubscribe_token&unsubscribed_at=is.null&or=(last_sent_on.is.null,last_sent_on.lt.${today})`,
+    `daily_subscribers?select=email,unsubscribe_token,path_start&unsubscribed_at=is.null&or=(last_sent_on.is.null,last_sent_on.lt.${today})`,
   )
 
 const markSent = (email, today) =>
@@ -106,6 +110,32 @@ function content(today) {
   }
 }
 
+// A 25-day path subscriber's email for their day `n` (they started on
+// day 1 at signup, so the first email is day 2).
+function pathContent(n) {
+  const meta = PATH.days[n - 1]
+  return {
+    subject: `⚡ Day ${n} of ${PATH.length}: ${meta.title}`,
+    headline: `Day ${n}: ${meta.title}`,
+    line: meta.teaser,
+    button: `Start Day ${n}`,
+    link: `${SITE}/learn?day=${n}&utm_source=email&utm_medium=path&utm_campaign=path-email&utm_content=day${n}`,
+    footer: 'You get this because you started 25 Days of Electricity on TradeUni.',
+  }
+}
+
+// Which day a path subscriber is on, or null when there's nothing to
+// send: before day 2, after the last day, or a day not written yet.
+function pathDayFor(start, today) {
+  const n = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) + 1
+  if (n < 2 || n > PATH.length) return null
+  if (!PATH.days[n - 1]) {
+    console.error('path day not written yet', n)
+    return null
+  }
+  return n
+}
+
 function render(c, unsubUrl) {
   const text = [
     c.headline,
@@ -117,7 +147,7 @@ function render(c, unsubUrl) {
     'Keep your streak going! 🔥',
     '',
     '--',
-    'You get this because you signed up for the TradeUni daily room.',
+    c.footer ?? 'You get this because you signed up for the TradeUni daily room.',
     `Unsubscribe: ${unsubUrl}`,
     MAILING_ADDRESS,
   ].join('\n')
@@ -133,7 +163,7 @@ function render(c, unsubUrl) {
 <p style="margin:20px 0 0;font-size:14px;color:#3d424a">Keep your streak going! 🔥</p>
 </td></tr></table>
 <p style="max-width:480px;margin:16px auto 0;font-size:11px;line-height:1.5;color:#8a8f98">
-You get this because you signed up for the TradeUni daily room.
+${escapeHtml(c.footer ?? 'You get this because you signed up for the TradeUni daily room.')}
 <a href="${unsubUrl}" style="color:#8a8f98">Unsubscribe</a><br>${escapeHtml(MAILING_ADDRESS)}</p>
 </td></tr></table></body></html>`
   return { text, html }
@@ -167,9 +197,9 @@ function mime({ to, subject, text, html, unsubUrl }) {
   ].join('\r\n')
 }
 
-async function sendOne(to, token, today) {
+async function sendOne(to, token, today, pathDay = null) {
   const unsubUrl = `${await functionUrl()}?t=${encodeURIComponent(token)}`
-  const c = content(today)
+  const c = pathDay ? pathContent(pathDay) : content(today)
   const { text, html } = render(c, unsubUrl)
   const raw = mime({ to, subject: c.subject, text, html, unsubUrl })
   await ses.send(new SendEmailCommand({ Content: { Raw: { Data: Buffer.from(raw) } } }))
@@ -180,9 +210,15 @@ async function sendDaily() {
   const due = await dueToday(today)
   let sent = 0
   const failed = []
+  let skipped = 0
   for (const sub of due) {
+    const day = sub.path_start ? pathDayFor(sub.path_start, today) : null
+    if (sub.path_start && !day) {
+      skipped++
+      continue
+    }
     try {
-      await sendOne(sub.email, sub.unsubscribe_token, today)
+      await sendOne(sub.email, sub.unsubscribe_token, today, day)
       await markSent(sub.email, today)
       sent++
     } catch (err) {
@@ -190,8 +226,8 @@ async function sendDaily() {
       console.error('send failed', sub.email, err.message)
     }
   }
-  console.log(JSON.stringify({ today, due: due.length, sent, failed: failed.length }))
-  return { today, due: due.length, sent, failed: failed.length }
+  console.log(JSON.stringify({ today, due: due.length, sent, skipped, failed: failed.length }))
+  return { today, due: due.length, sent, skipped, failed: failed.length }
 }
 
 // ---------- unsubscribe page (function URL) ----------
@@ -228,7 +264,7 @@ export async function handler(event) {
   if (!RUN_KEY || event.key !== RUN_KEY) throw new Error('Missing or wrong run key')
   if (event.action === 'send') return sendDaily()
   if (event.action === 'test' && event.to) {
-    await sendOne(event.to, '00000000-0000-0000-0000-000000000000', event.date ?? todayKey())
+    await sendOne(event.to, '00000000-0000-0000-0000-000000000000', event.date ?? todayKey(), event.day ?? null)
     return { tested: event.to }
   }
   throw new Error(`Unknown action: ${event.action}`)
