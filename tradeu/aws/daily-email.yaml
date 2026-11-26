@@ -86,6 +86,16 @@ Resources:
       Principal: '*'
       FunctionUrlAuthType: NONE
 
+  # Public function URLs also need InvokeFunction, limited to calls that
+  # come through the URL (so it doesn't open up direct invokes).
+  FunctionUrlInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+
   SchedulerRole:
     Type: AWS::IAM::Role
     Properties:
