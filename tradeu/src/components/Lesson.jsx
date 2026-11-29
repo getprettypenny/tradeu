@@ -484,9 +484,11 @@ export default function Lesson({
                 </p>
               )}
             </div>
-            <p className="text-sm mb-3" style={{ color: 'var(--ink-2)' }}>
-              {question.narrative}
-            </p>
+            {question.narrative && (
+              <p className="text-sm mb-3" style={{ color: 'var(--ink-2)' }}>
+                {question.narrative}
+              </p>
+            )}
 
 
             {isQuiz ? (

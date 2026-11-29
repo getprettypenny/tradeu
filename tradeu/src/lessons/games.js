@@ -1,6 +1,8 @@
 // Builders for the lesson game types, so lesson files read like the
 // outline (docs/lesson-outlines.md). Every step is a game; the teaching
 // lives in `explanation`, shown after the tap, in plain English.
+// Players only ever see questions: no "warm-up" or game-type labels, and
+// a narrative line only when the question needs the setup.
 
 const opts = (pairs) => pairs.map(([id, label]) => ({ id, label }))
 
@@ -21,15 +23,15 @@ export const guess = (id, jobLabel, narrative, prompt, options, correctOptionId,
 
 // Math is a guess with numbers; its own builder keeps lessons readable.
 export const math = (id, narrative, prompt, options, correctOptionId, explanation) =>
-  guess(id, 'Do the Math', narrative, prompt, options, correctOptionId, explanation)
+  guess(id, '', narrative, prompt, options, correctOptionId, explanation)
 
 // Pass or Fail: the player stamps a setup like an inspector.
 export const passFail = (id, scene, setup, verdict, explanation) => ({
   id,
   type: 'quiz',
   interaction: 'passfail',
-  jobLabel: 'Pass or Fail',
-  narrative: 'You’re the inspector.',
+  jobLabel: '',
+  narrative: '',
   prompt: 'Pass or fail?',
   scene,
   setup,
@@ -46,7 +48,7 @@ export const sortIt = (id, narrative, prompt, groups, items, explanation) => ({
   id,
   type: 'quiz',
   interaction: 'sort',
-  jobLabel: 'Sort It',
+  jobLabel: '',
   narrative,
   prompt,
   groups: groups.map(([gid, label]) => ({ id: gid, label })),
@@ -65,7 +67,7 @@ export const tapIt = (id, narrative, prompt, picture, options, correctOptionId, 
   id,
   type: 'quiz',
   interaction: 'tap',
-  jobLabel: 'Tap It',
+  jobLabel: '',
   narrative,
   prompt,
   picture,
@@ -86,7 +88,7 @@ export const wire = (id, narrative, prompt, colors, correctOptionId, explanation
   id,
   type: 'quiz',
   interaction: 'wires',
-  jobLabel: 'Tap It',
+  jobLabel: '',
   narrative,
   prompt,
   options: colors.map((c) => ({ id: c, label: WIRES[c].label, shortLabel: WIRES[c].label.split(' ')[0], color: WIRES[c].color })),
