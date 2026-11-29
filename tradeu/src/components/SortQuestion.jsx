@@ -95,7 +95,7 @@ export default function SortQuestion({ question, selectedOptionId, onSelect }) {
               ? `✅ All ${question.items.length} sorted right!`
               : `❌ ${rightCount} of ${question.items.length} right. ${placed
                   .filter((p) => !p.right)
-                  .map((p) => `${p.item.label}: ${question.groups.find((g) => g.id === p.item.group).label}`)
+                  .map((p) => `${p.item.label} goes in “${question.groups.find((g) => g.id === p.item.group).label}”`)
                   .join('. ')}.`}
           </p>
           <p style={{ color: 'var(--ink)' }}>{question.explanation}</p>

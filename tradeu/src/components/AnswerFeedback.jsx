@@ -1,12 +1,20 @@
 // The box under an answered quiz question, shared by QuizQuestion and
 // WireQuestion. A wrong answer always names the right one first, so the
 // explanation that follows makes sense either way.
-const PRAISE = ['Nice!', "That's right!", 'You got it!', 'Exactly!', 'Nailed it!']
+// Cheers for a right answer, by kind of question (`question.praise`).
+const PRAISE = {
+  default: ['Nice!', "That's right!", 'You got it!', 'Exactly!', 'Nailed it!'],
+  math: ["That's real electrician math! ⚡", 'Math like a pro! 🧮', 'You just did electrician math!', 'Look at you doing the math! ⚡'],
+  inspect: ['Sharp eye, inspector! 🔍', 'Good call, inspector!', 'That’s what an inspector would say!', 'You’d make a great inspector!'],
+  tap: ['Spot on! 🎯', 'Right where it goes!', 'You found it!', 'Exactly right!'],
+  job: ['Spoken like a pro! 🧰', 'Your customer is in good hands!', 'That’s exactly what an electrician would do!', 'Pro move! 🧰'],
+}
 
-function praiseFor(id = '') {
+function praiseFor(id = '', kind = 'default') {
+  const pool = PRAISE[kind] ?? PRAISE.default
   let h = 0
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return PRAISE[h % PRAISE.length]
+  return pool[h % pool.length]
 }
 
 export default function AnswerFeedback({ question, isCorrect, className = 'mt-4' }) {
@@ -21,7 +29,7 @@ export default function AnswerFeedback({ question, isCorrect, className = 'mt-4'
       }}
     >
       <p className="font-bold mb-1">
-        {isCorrect ? `✅ ${praiseFor(question.id)}` : `❌ Not quite. The answer is: ${right?.label ?? ''}`}
+        {isCorrect ? `✅ ${praiseFor(question.id, question.praise)}` : `❌ Not quite. The answer is: ${right?.label ?? ''}`}
       </p>
       <p style={{ color: 'var(--ink)' }}>{question.explanation}</p>
       {question.code && (

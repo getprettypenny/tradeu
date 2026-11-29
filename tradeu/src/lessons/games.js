@@ -1,8 +1,10 @@
 // Builders for the lesson game types, so lesson files read like the
 // outline (docs/lesson-outlines.md). Every step is a game; the teaching
 // lives in `explanation`, shown after the tap, in plain English.
-// Players only ever see questions: no "warm-up" or game-type labels, and
-// a narrative line only when the question needs the setup.
+// Game types get a small label (Pass or Fail, Sort It, Tap It,
+// Electrician Math, On the Job) so players know what to do; plain
+// guesses and review questions get none (never "warm-up"). `praise`
+// picks the cheer a right answer gets (components/AnswerFeedback).
 
 const opts = (pairs) => pairs.map(([id, label]) => ({ id, label }))
 
@@ -23,16 +25,21 @@ export const guess = (id, jobLabel, narrative, prompt, options, correctOptionId,
 
 // Math is a guess with numbers; its own builder keeps lessons readable.
 export const math = (id, narrative, prompt, options, correctOptionId, explanation) =>
-  guess(id, '', narrative, prompt, options, correctOptionId, explanation)
+  guess(id, 'Electrician Math', narrative, prompt, options, correctOptionId, explanation, { praise: 'math' })
+
+// On the job: a customer situation that pulls the lesson together.
+export const onTheJob = (id, narrative, prompt, options, correctOptionId, explanation) =>
+  guess(id, 'On the Job', narrative, prompt, options, correctOptionId, explanation, { praise: 'job' })
 
 // Pass or Fail: the player stamps a setup like an inspector.
 export const passFail = (id, scene, setup, verdict, explanation) => ({
   id,
   type: 'quiz',
   interaction: 'passfail',
-  jobLabel: '',
-  narrative: '',
+  jobLabel: 'Pass or Fail',
+  narrative: 'You’re the inspector.',
   prompt: 'Pass or fail?',
+  praise: 'inspect',
   scene,
   setup,
   options: opts([
@@ -48,8 +55,8 @@ export const sortIt = (id, narrative, prompt, groups, items, explanation) => ({
   id,
   type: 'quiz',
   interaction: 'sort',
-  jobLabel: '',
-  narrative,
+  jobLabel: 'Sort It',
+  narrative: narrative || 'Tap the right group for each card.',
   prompt,
   groups: groups.map(([gid, label]) => ({ id: gid, label })),
   items: items.map(([iid, emoji, label, group]) => ({ id: iid, emoji, label, group })),
@@ -67,7 +74,8 @@ export const tapIt = (id, narrative, prompt, picture, options, correctOptionId, 
   id,
   type: 'quiz',
   interaction: 'tap',
-  jobLabel: '',
+  jobLabel: 'Tap It',
+  praise: 'tap',
   narrative,
   prompt,
   picture,
@@ -88,7 +96,8 @@ export const wire = (id, narrative, prompt, colors, correctOptionId, explanation
   id,
   type: 'quiz',
   interaction: 'wires',
-  jobLabel: '',
+  jobLabel: 'Tap It',
+  praise: 'tap',
   narrative,
   prompt,
   options: colors.map((c) => ({ id: c, label: WIRES[c].label, shortLabel: WIRES[c].label.split(' ')[0], color: WIRES[c].color })),
