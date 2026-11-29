@@ -18,7 +18,7 @@ export const lesson1 = [
     narrative: 'You just landed your first electrical job! Check your work. Start here: tap the outlet next to the sink.',
   },
   passFail('l1-sink', ['🚰', '🔌'], 'A regular outlet, 2 feet from the kitchen sink', 'fail',
-    'Outlets near water need GFCI protection, the kind with Test and Reset buttons. It cuts the power in a split second if electricity starts leaking through water, or through you.'),
+    'Outlets near water need GFCI protection, the kind with Test and Reset buttons. If electricity escapes the wires, say into a puddle or into your body while you touch a wet hair dryer, it shuts off the power in a split second, before the shock can hurt you.'),
   room('kitchen'),
   passFail('l1-rug', ['🔌', '〰️', '🟫'], 'An extension cord running under a rug', 'fail',
     'A cord under a rug gets stepped on and can’t cool off. The wires inside wear down and heat up where nobody can see them. That’s how a lot of house fires start.'),
