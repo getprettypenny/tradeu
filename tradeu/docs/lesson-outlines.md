@@ -1,235 +1,258 @@
 # Learn Electricity: 30 lesson outlines (draft)
 
-Each lesson is 8–10 items, about 3 minutes. The pattern:
+Every lesson is 8–10 steps, about 3 minutes, and every step is a game. There are no reading screens. The teaching happens in the one- or two-sentence answer after each tap.
 
-1. **Warm-up**: one question from an earlier lesson.
-2. **Teach, then test**: one or two plain-English sentences, then a question on just that idea. Repeat 5–6 times, building up.
-3. **Spot it**: a room to inspect, or a picture to tap (panel, outlet, wires).
-4. **On the job**: a real-life scenario that uses the whole lesson.
+Three rules:
+1. **A new idea can be guessed.** The first time it comes up, the picture or story gives a clue.
+2. **Each idea comes back 2–3 times in one lesson,** in a different game each time.
+3. **The answer teaches.** Plain English, why it matters, no formulas thrown at you.
 
-🏠 = existing room · 🆕 = new room or picture to build · ⚠️ = code rule for the electrician to check
+The games:
+- **Guess**: a multiple-choice question with clues in the setup
+- **Pass or Fail**: look at a setup and stamp it like an inspector (new game type)
+- **Tap it**: tap the right part of a picture (wire, screw, breaker)
+- **Sort it**: drag things into two groups (new game type)
+- **Math**: watts and amps, with tappable answers
+- **Room**: inspect a room and find the violations
+- **On the job**: a customer situation that pulls the lesson together
+
+🏠 = existing room · 🆕 = new picture to draw · ⚠️ = code rule for the electrician to check
 
 ---
 
 ## Unit 1: The basics
 
-**1. Your first inspection** *(no warm-up: this is the ad landing)*
-- 🏠 Bathroom: the outlet by the sink (guided tap)
-- Quick question: why is water + electricity a problem?
-- 🏠 Kitchen: 2 violations
-- Quick question: what does "fail inspection" mean for the homeowner?
-- 🏠 Garage: 2 violations
-- Wrap-up: "You just did what inspectors do. Next: how electricity actually works."
+**1. Your first inspection** *(where ad visitors land: straight into a room)*
+- Room: 🏠 bathroom, the outlet by the sink (guided tap)
+- Pass or Fail: a plain outlet right next to a sink
+- Room: 🏠 kitchen, 2 violations
+- Pass or Fail: an extension cord running under a rug
+- Room: 🏠 garage, 2 violations
+- On the job: the homeowner asks "is my house going to pass?"
 
 **2. Volts, amps and watts**
-- Teach: electricity is like water in a hose → volts = pressure, amps = flow
-- Teach: watts = volts × amps
-- Math: a 1,200-watt microwave on 120 volts → 10 amps
-- Math: a phone charger, a hair dryer, a space heater (easy → harder)
-- On the job: how many watts can a 15-amp circuit handle? (1,800)
+- Guess: water in a hose: if volts are the pressure, what are amps?
+- Guess: watts are volts and amps... added or multiplied?
+- Math: a 1,200-watt microwave on 120 volts
+- Math: a phone charger, then a hair dryer
+- Sort it: things that use a lot of power vs a little
+- Math: how many watts can a 15-amp circuit handle?
+- On the job: can the space heater and the microwave share an outlet?
 
 **3. Circuits and breakers**
-- Warm-up: watts = ?
-- Teach: a circuit is a loop; break the loop and it stops
-- Teach: the breaker protects the *wire*, not your toaster
-- Teach: overload vs short circuit (slow vs instant)
-- Math: heater + microwave on one 15-amp circuit → overload
-- On the job: "just put in a bigger breaker" → no, and why
+- Warm-up: watts from volts and amps
+- Guess: what is the breaker really protecting: the wire or the toaster?
+- Pass or Fail: heater + microwave on one 15-amp circuit
+- Sort it: overload (trips after a while) vs short circuit (trips instantly)
+- Pass or Fail: "just put in a bigger breaker"
+- Tap it: 🆕 the breaker that tripped (one switch is in the middle)
+- On the job: the breaker trips every morning at 7am. Why?
 
 **4. Know your wires**
 - Warm-up: what does a breaker protect?
-- Teach + tap the wire (existing wire picture): black/red = hot, white = neutral, green/bare = ground
-- Teach: "hot" means it can shock you even when nothing's on
-- Teach: white isn't always neutral (re-marked with tape)
-- On the job: which wire do you test first?
+- Tap it: the hot wire (existing wire picture)
+- Tap it: the ground wire
+- Guess: which wire can shock you even when the light is off?
+- Pass or Fail: a white wire wrapped in black tape, used as hot
+- Tap it: the neutral wire
+- On the job: you open a box. Which wire do you test first?
 
 **5. Outlets up close**
 - Warm-up: tap the hot wire
-- 🆕 Tap the parts on an outlet: brass screw, silver screw, green screw
-- Teach: why one slot is taller
-- Teach: tamper-resistant shutters
-- Teach: plug-in tester lights (reversed polarity, open ground)
-- On the job: tester says "hot/neutral reversed": what's wrong?
+- Tap it: 🆕 the brass screw (hot goes here)
+- Tap it: the silver screw, then the green screw
+- Guess: why is one slot taller than the other?
+- Pass or Fail: a new home with outlets that have no child shutters ⚠️
+- Guess: the plug-in tester says "hot/neutral reversed"
+- On the job: the lamp is off but still shocks you. What happened?
 
 **6. Switches**
-- Warm-up: brass screw = which wire?
-- Teach: a switch breaks the hot wire, and why not the neutral
-- Teach: 3-way switches (two places), 4-way (three or more)
-- ⚠️ Stairs need a switch at the top and bottom
-- On the job: a hallway with a switch at each end: what do you buy?
+- Warm-up: tap the brass screw
+- Guess: should a switch cut the hot wire or the neutral?
+- Pass or Fail: a switch wired on the neutral
+- Guess: one light, switches at both ends of the hall. What kind?
+- Sort it: 3-way vs 4-way, by how many switch spots
+- Pass or Fail: stairs with a light switch at the bottom only ⚠️
+- On the job: the customer wants a third switch in the middle of the hall
 
 ## Unit 2: Staying safe
 
 **7. GFCI: stopping shocks**
-- Warm-up: why switch the hot?
-- Teach: GFCI watches for current leaking out, maybe through a person
-- Teach: it trips at a tiny amount (about 5 milliamps)
-- Where it's required: bathrooms, kitchens, garages, outdoors, laundry ⚠️
-- Teach: one GFCI can protect outlets further down the line
-- On the job: a dead bathroom outlet: check for a tripped GFCI
+- Warm-up: switch the hot or the neutral?
+- Guess: GFCI watches for current leaking out... through what?
+- Sort it: needs GFCI vs doesn't (bathroom, bedroom, garage, outdoor, hallway) ⚠️
+- Pass or Fail: an outdoor outlet with no GFCI
+- Tap it: the Test and Reset buttons on a GFCI outlet
+- Guess: a dead bathroom outlet, but the breaker is fine
+- On the job: one GFCI in the garage protects the outlet outside
 
 **8. AFCI: stopping fires**
-- Warm-up: where does GFCI go?
-- Teach: an arc is electricity jumping a gap (a chewed or loose wire)
-- Teach: AFCI vs GFCI in one sentence each
-- ⚠️ Where AFCI is required (bedrooms, living areas)
-- 🏠 Bedroom room
-- On the job: a nail through a wire behind the bed
+- Warm-up: sort 3 rooms for GFCI
+- Guess: a nail went through a wire behind the bed. What's the danger?
+- Sort it: GFCI stops ___, AFCI stops ___ (shocks / fires)
+- Sort it: rooms that need AFCI ⚠️
+- Room: 🏠 bedroom
+- On the job: a breaker trips when the vacuum is plugged into a frayed cord
 
 **9. Grounding**
-- Warm-up: AFCI stops ___?
-- Teach: the ground wire is an emergency exit for current
-- Teach: why it makes the breaker trip fast
-- Teach: the third prong, and why snapping it off is dangerous
-- Teach: ground rod outside
-- ⚠️ Neutral and ground join once, at the main panel only
-- On the job: a washer gives a tingle
+- Warm-up: AFCI vs GFCI
+- Guess: a washer's metal case gets a live wire touching it. What does the ground wire do?
+- Pass or Fail: the third prong snapped off a plug
+- Tap it: 🆕 the ground rod outside the house
+- Pass or Fail: neutral and ground joined in a subpanel ⚠️
+- On the job: the customer feels a tingle from the washer
 
 **10. Wire size**
 - Warm-up: what does the ground wire do?
-- Teach: smaller number = thicker wire (backwards!)
-- Teach: 14 → 15 amps, 12 → 20 amps, 10 → 30 amps
-- Teach: reading a cable label ("12/2 with ground")
-- Math: which wire for a 20-amp kitchen circuit?
-- On the job: 14-gauge wire on a 20-amp breaker: pass or fail?
+- Guess: which is thicker, 12-gauge or 14-gauge?
+- Sort it: match wire to breaker (14 → 15A, 12 → 20A, 10 → 30A)
+- Pass or Fail: 14-gauge wire on a 20-amp breaker
+- Guess: what's inside a cable labeled "12/2 with ground"?
+- On the job: wiring a new 20-amp kitchen circuit
 
 **11. Boxes and connections**
-- Warm-up: 12-gauge goes with what breaker?
-- Teach: every splice goes in a box
-- Teach: boxes stay reachable (no burying them behind drywall)
-- Teach: covers on every box; don't overfill
-- 🆕 Spot it: an attic with an open box and a buried splice
-- On the job: the drywaller covered a box
+- Warm-up: which wire goes with a 20-amp breaker?
+- Pass or Fail: two wires taped together inside a wall
+- Pass or Fail: a junction box covered over with drywall
+- Pass or Fail: a box with no cover in the attic
+- Room: 🆕 attic, 3 violations
+- On the job: the drywaller buried a box. What now?
 
 **12. The breaker panel**
 - Warm-up: where can a splice go?
-- Picture (existing panel): main breaker, single vs double breakers
-- Teach: labels must be clear
-- ⚠️ 3 feet of clear space in front
-- On the job: shelves in front of the panel, labels say "misc"
+- Tap it: the main breaker (existing panel picture)
+- Tap it: a double-wide breaker. What does it feed?
+- Pass or Fail: labels that say "misc," "misc," "??"
+- Pass or Fail: shelves built 1 foot in front of the panel ⚠️
+- On the job: the power's out in one room. Find the right breaker.
 
 ## Unit 3: Room by room
 
 **13. Kitchen rules**
-- Warm-up: what does a double breaker feed?
-- ⚠️ Two 20-amp counter circuits; outlets about every 4 feet
-- GFCI on counters; fridge and microwave on their own circuits
-- 🏠 Kitchen again (harder variant)
+- Warm-up: tap the main breaker
+- Pass or Fail: one 20-amp circuit for all the counter outlets ⚠️
+- Pass or Fail: counter outlets 8 feet apart ⚠️
+- Sort it: things that need their own circuit
+- Room: 🏠 kitchen, harder version
 - On the job: the toaster and kettle keep tripping the breaker
 
 **14. Bathroom rules**
 - Warm-up: why two kitchen circuits?
-- ⚠️ 20-amp circuit; an outlet near the sink; nothing inside the shower
-- ⚠️ Lights over the shower need a damp or wet rating
-- 🏠 Bathroom again (harder variant)
+- Pass or Fail: bathroom outlets on a 15-amp circuit ⚠️
+- Pass or Fail: an outlet inside the shower
+- Pass or Fail: a regular light right over the shower ⚠️
+- Room: 🏠 bathroom, harder version
 - On the job: the hair dryer trips the breaker every morning
 
 **15. Outdoors and the garage**
-- Warm-up: why 20 amps in a bathroom?
-- ⚠️ GFCI outside and in garages; outlets front and back
-- Teach: "in-use" bubble covers
-- 🏠 Garage again
-- On the job: a pond pump plugged in all summer
+- Warm-up: bathroom circuit size
+- Pass or Fail: a flat flip cover on an outlet with a pump plugged in
+- Pass or Fail: a new house with no outdoor outlet in back ⚠️
+- Room: 🏠 garage, harder version
+- On the job: holiday lights keep tripping the outdoor outlet
 
 **16. Lights and fans**
-- Warm-up: what cover for an outdoor outlet in use?
-- Teach: fan-rated boxes; recessed lights in insulation (IC-rated)
-- ⚠️ Closet light rules
-- Teach: LEDs flickering on old dimmers
+- Warm-up: what cover for an outlet in use outside?
+- Pass or Fail: a ceiling fan hung from a regular light box
+- Pass or Fail: recessed lights buried in insulation (not IC-rated)
+- Pass or Fail: a bare bulb next to the closet shelf ⚠️
+- Guess: new LED bulbs flicker on an old dimmer
 - On the job: swapping a light for a ceiling fan
 
 **17. Big appliances and EV chargers**
 - Warm-up: why a fan-rated box?
-- Teach: 240 volts = two hot wires
-- Teach: which appliances use 240 (dryer, range, AC, EV)
-- Teach: new dryer circuits use 4 wires
-- Math: a 9,600-watt range at 240 volts → 40 amps
+- Sort it: 120-volt vs 240-volt appliances
+- Tap it: the 240-volt outlet among three outlets
+- Math: a 9,600-watt range at 240 volts
+- Pass or Fail: a new dryer circuit with 3 wires
 - On the job: a customer bought an electric car
 
 **18. Mid-course inspection** *(review)*
-- Mixed questions from Lessons 2–17
-- 🏠 Two rooms back to back
-- Wrap-up: "You're halfway. Next: old houses."
+- Pass or Fail rapid round: 6 setups from Lessons 1–17
+- Room: 🏠 two rooms back to back
+- Wrap-up: "Halfway! Next: old houses."
 
 ## Unit 4: Old houses
 
 **19. Old house: the living room**
 - Warm-up: 240-volt math
-- Teach: why old houses have two-prong outlets (no ground wire)
-- Teach: a three-prong outlet with no ground is worse
-- Teach: the fix: GFCI, labeled "No equipment ground" ⚠️
-- 🏠 Old living room
+- Guess: why do old houses have two-prong outlets?
+- Pass or Fail: a three-prong outlet with no ground wire behind it
+- Pass or Fail: a GFCI labeled "No equipment ground" ⚠️
+- Room: 🏠 old living room
 - On the job: the owner wants three-prong outlets everywhere
 
 **20. Old house: the bathroom**
 - Warm-up: the no-ground fix
-- Teach: old bathrooms with no GFCI; ungrounded metal fixtures
-- 🏠 Old bathroom
-- On the job: what to fix first
+- Pass or Fail: a 1950s bathroom outlet with no GFCI
+- Room: 🏠 old bathroom
+- On the job: you can only fix one thing today. Which?
 
 **21. Old house: the basement**
-- Warm-up: why GFCI near the old tub?
-- Teach: fuses (and why a bigger fuse is dangerous)
-- Teach: extension cords aren't permanent wiring
-- 🏠 Old basement
-- On the job: the "fuse keeps blowing" fix
+- Warm-up: why GFCI in the old bathroom?
+- Pass or Fail: a 30-amp fuse where a 15-amp one belongs
+- Pass or Fail: an extension cord stapled along the ceiling
+- Room: 🏠 old basement
+- On the job: "the fuse keeps blowing"
 
 **22. Knob-and-tube and aluminum**
 - Warm-up: why not a bigger fuse?
-- Teach: knob-and-tube needs open air; insulation is a problem
-- Teach: aluminum wire loosens at regular outlets (CO/ALR parts)
-- 🆕 Spot it: an attic with knob-and-tube under insulation
-- On the job: buying a 1920s house: what to ask
+- Tap it: 🆕 the knob-and-tube wiring in an attic
+- Pass or Fail: knob-and-tube under new insulation
+- Pass or Fail: aluminum wire on a regular outlet
+- On the job: someone's buying a 1920s house. What should they check?
 
 ## Unit 5: Working like a pro
 
 **23. Tools of the trade**
 - Warm-up: why is buried knob-and-tube a problem?
-- 🆕 Tap the tool: non-contact tester, multimeter, plug-in tester, wire strippers
-- Teach: lock the breaker off and tag it (lockout/tagout)
-- On the job: someone else is home while you work
+- Tap it: 🆕 the right tool from a tool tray, four times (non-contact tester, multimeter, plug-in tester, strippers)
+- Pass or Fail: trusting a non-contact tester alone
+- On the job: someone else is home while you work (lock and tag the breaker)
 
 **24. Shock safety**
-- Warm-up: which tool reads exact voltage?
-- Teach: it's current that hurts; wet skin lets more through
-- Teach: never grab someone who's being shocked
-- Teach: the one-hand habit
-- On the job: a coworker is stuck to a live wire
+- Warm-up: which tool reads the exact voltage?
+- Guess: why is wet skin more dangerous?
+- Pass or Fail: grabbing someone who's being shocked
+- Guess: why some electricians keep one hand in their pocket
+- On the job: a coworker is stuck to a live wire. What first?
 
 **25. Troubleshooting**
 - Warm-up: first move when someone's being shocked?
-- Dead outlet → tripped GFCI somewhere else
-- Instant trip → short; trips after a while → overload
-- Warm outlet → loose connection
-- On the job: three service calls, one cause each
+- Sort it: trips instantly (short) vs trips after a while (overload)
+- Guess: a warm outlet with a loose plug
+- Guess: every light flickers when the AC turns on
+- On the job: three service calls, find the cause of each
 
 **26. Load math**
-- Warm-up: instant trip means?
-- Teach: add up the watts on a circuit
-- Teach: the 80% rule for things that run for hours ⚠️
-- Math: a space heater + lamp + TV on 15 amps
-- On the job: will this home office trip?
+- Warm-up: watts to amps
+- Math: add up a heater, a lamp and a TV
+- Pass or Fail: a heater that runs all night on a full circuit ⚠️
+- Math: how many 100-watt bulbs fit on 15 amps?
+- On the job: will this home office trip the breaker?
 
 **27. Permits and inspections**
-- Warm-up: watts → amps
-- Teach: why permits exist; rough-in vs final inspection
-- Teach: states use different versions of the code; the local inspector decides
-- On the job: the homeowner says "skip the permit"
+- Warm-up: overload or short?
+- Guess: why do permits exist?
+- Sort it: rough-in inspection (walls open) vs final (all finished)
+- Pass or Fail: the homeowner says "skip the permit"
+- On the job: the inspector and the electrician disagree. Who decides?
 
 **28. Becoming an electrician**
 - Warm-up: when is rough-in?
-- Teach: apprentice → journeyman → master
-- ⚠️ About 4–5 years and around 8,000 hours (varies by state)
-- Teach: earn while you learn; the journeyman exam
-- Teach: specialties (solar, EV, commercial, low voltage)
-- On the job: you're 22 and want in: first step?
+- Sort it: put apprentice, journeyman and master in order
+- Guess: how long is an apprenticeship? ⚠️
+- Guess: do apprentices get paid?
+- Sort it: specialties (solar, EV chargers, commercial, low voltage)
+- On the job: you're 22 and want in. What's the first step?
 
 ## Finale
 
 **29. Final review**
-- One question from each unit, harder math, no hints
+- Pass or Fail rapid round: one from each unit, no hints
+- Math: the hardest one yet
 
 **30. Final inspection**
-- 🏠 Three rooms with mixed violations from the whole course
-- A last question: "test before you touch"
+- Room: 🏠 three rooms with mixed violations from the whole course
+- Pass or Fail: "test before you touch"
 - 🎓 Graduation
