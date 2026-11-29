@@ -1,3 +1,5 @@
+import AnswerFeedback from './AnswerFeedback'
+
 // Interactive quiz question for wire-color answers: instead of a text
 // button list, an open wall box with colored wire leads that you tap
 // directly to answer, same tap-to-answer language as the rest of the app.
@@ -87,27 +89,7 @@ export default function WireQuestion({ question, selectedOptionId, onSelect }) {
         })}
       </svg>
 
-      {answered && (
-        <div
-          className="mt-2 rounded-xl p-4 text-sm"
-          style={{
-            background: isCorrect ? 'var(--green-soft)' : 'var(--red-soft)',
-            color: isCorrect ? 'var(--green)' : 'var(--red)',
-            border: `1px solid ${isCorrect ? 'var(--green)' : 'var(--red)'}`,
-          }}
-        >
-          {isCorrect ? '✅ Correct. ' : '❌ Not quite. '}
-          {question.explanation}
-          {question.code && (
-            <div
-              className="text-xs font-semibold uppercase tracking-wide mt-1.5"
-              style={{ color: 'inherit', opacity: 0.7 }}
-            >
-              {question.code}
-            </div>
-          )}
-        </div>
-      )}
+      {answered && <AnswerFeedback question={question} isCorrect={isCorrect} className="mt-2" />}
     </div>
   )
 }

@@ -169,3 +169,45 @@ select {
 .pop-in {
   animation: pop-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
+
+/* Volt, the lesson coach (components/Coach.jsx) */
+.volt-enter { animation: volt-enter 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.volt-bubble { animation: volt-bubble 420ms 120ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: 0 100%; }
+.volt-body, .volt-eyes, .volt-arm-left, .volt-arm-right, .volt-sparks path { transform-box: fill-box; }
+.volt-body { transform-origin: 50% 100%; animation: volt-bob 1.6s 400ms ease-in-out infinite; }
+.volt-eyes { transform-origin: center; animation: volt-blink 3.2s 900ms infinite; }
+
+.volt-cheer .volt-body { animation: volt-jump 700ms ease-out 2, volt-bob 1.6s 1.4s ease-in-out infinite; }
+.volt-cheer .volt-arm-left { transform-origin: 100% 100%; animation: volt-wave-l 350ms ease-in-out infinite alternate; }
+.volt-cheer .volt-arm-right { transform-origin: 0 100%; animation: volt-wave-r 350ms ease-in-out infinite alternate; }
+.volt-sparks path { transform-origin: center; animation: volt-spark 900ms ease-out infinite; }
+.volt-sparks path:nth-child(2) { animation-delay: 300ms; }
+.volt-sparks path:nth-child(3) { animation-delay: 600ms; }
+
+.volt-go .volt-body { animation: volt-hop 500ms ease-out 2, volt-bob 1.6s 1s ease-in-out infinite; }
+.volt-go .volt-arm-right { transform-origin: 0 100%; animation: volt-pump 300ms ease-in-out 4 alternate; }
+
+.volt-encourage .volt-body { animation: volt-tilt 1.4s ease-in-out infinite; }
+.volt-encourage .volt-arm-right { transform-origin: 0 100%; animation: volt-wave-r 400ms ease-in-out 6 alternate; }
+
+@keyframes volt-enter { from { opacity: 0; transform: translateY(24px) scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes volt-bubble { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes volt-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes volt-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes volt-jump {
+  0% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.15, 0.85); }
+  45% { transform: translateY(-14px) scale(0.92, 1.1); }
+  75% { transform: translateY(0) scale(1.1, 0.9); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes volt-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+@keyframes volt-tilt { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes volt-wave-l { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+@keyframes volt-wave-r { from { transform: rotate(-14deg); } to { transform: rotate(12deg); } }
+@keyframes volt-pump { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+@keyframes volt-spark { 0% { opacity: 0; transform: scale(0.2) rotate(0); } 40% { opacity: 1; transform: scale(1.1) rotate(45deg); } 100% { opacity: 0; transform: scale(0.6) rotate(90deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .volt-enter, .volt-bubble, .volt-body, .volt-eyes, .volt-arm-left, .volt-arm-right, .volt-sparks path { animation: none !important; }
+}

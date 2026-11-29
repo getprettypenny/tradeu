@@ -8,6 +8,7 @@ import Outlet from './scenes/Outlet'
 import { playBonus, playFound, playSceneClear, playTimeout } from '../lib/sound'
 import { loadRoomsSeen, recordRoomSeen } from '../lib/progress'
 import BoltCelebration from './BoltCelebration'
+import Coach from './Coach'
 
 const ROUND_SECONDS = 25
 const COMBO_SIZE = 10
@@ -24,6 +25,19 @@ const SHOW_ME_AFTER_MS = 15000
 // land from a hotspot and still count as tapping it. Twice the drawn
 // tap area, so a near miss on a phone still lands.
 const SNAP_RADIUS = 44
+// Volt's lines (components/Coach.jsx). One shows at a time, for a few
+// seconds, at moments Duolingo's owl would pipe up.
+const COACH_MS = 3600
+const COMBO_LINES = {
+  3: '3 in a row! 🔥 You’re getting the hang of this.',
+  5: '5 in a row! You’re on a roll!',
+  10: '10 in a row! That’s inspector-level stuff. ⚡',
+  15: '15 in a row! Are you sure you’re not already an electrician?',
+  20: '20 in a row! Unstoppable. 🏆',
+}
+const FIRST_MISS_LINE = 'No worries! Mistakes are how this sticks. Read why, then keep going.'
+const HALFWAY_LINE = 'Halfway there! Keep going. 💪'
+const LAST_LINE = 'Last one! Finish strong.'
 
 function LessonComplete({ lesson, correct, total, bestStreak, onRestart, onExit, autoExitMs }) {
   // The ad intro moves on by itself once the celebration has played:
@@ -148,6 +162,17 @@ export default function Lesson({
   const [hasTapped, setHasTapped] = useState(false)
   const [missReported, setMissReported] = useState(false)
   const [reward, setReward] = useState(null) // { tool, count, index }
+  const [coach, setCoach] = useState(null) // { key, text }
+  const [missedOnce, setMissedOnce] = useState(false)
+
+  function say(text, mood) {
+    setCoach({ key: Date.now(), text, mood })
+  }
+  useEffect(() => {
+    if (!coach) return
+    const timer = setTimeout(() => setCoach(null), COACH_MS)
+    return () => clearTimeout(timer)
+  }, [coach])
 
   // Reported on mount: there's no Start button any more.
   useEffect(() => {
@@ -165,6 +190,14 @@ export default function Lesson({
     if (isQuiz) return
     setShowHotspotHint(loadRoomsSeen() < HOTSPOT_HINT_ROOM_LIMIT)
     recordRoomSeen()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questionIndex])
+  // Progress cheers as each new item starts (lessons of 3+ items).
+  useEffect(() => {
+    const n = lesson.questions.length
+    if (questionIndex === 0 || n < 3) return
+    if (questionIndex === n - 1) say(LAST_LINE, 'cheer')
+    else if (n >= 4 && questionIndex === Math.floor(n / 2)) say(HALFWAY_LINE, 'go')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questionIndex])
   useEffect(() => {
@@ -257,6 +290,7 @@ export default function Lesson({
     playFound()
     const next = streak + 1
     onStreakChange?.(next)
+    if (COMBO_LINES[next]) say(COMBO_LINES[next], 'cheer')
     if (next % COMBO_SIZE === 0) {
       playBonus()
       setTimeLeft((t) => t + COMBO_BONUS_SECONDS)
@@ -295,6 +329,10 @@ export default function Lesson({
       registerCorrect()
     } else {
       onStreakReset?.()
+      if (!missedOnce) {
+        setMissedOnce(true)
+        say(FIRST_MISS_LINE, 'encourage')
+      }
     }
   }
 
@@ -497,6 +535,7 @@ export default function Lesson({
           {/* Sticky so Continue and "Show me" stay on screen when the room is
               taller than a short in-app browser. */}
           <footer className="sticky bottom-0 z-10 px-4 pb-6 pt-2 flex flex-col gap-2" style={{ background: 'var(--bg)' }}>
+            {coach && <Coach key={coach.key} text={coach.text} mood={coach.mood} />}
             {hintLevel >= 2 && nudgeTarget && (
               <button
                 type="button"

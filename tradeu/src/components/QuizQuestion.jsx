@@ -1,3 +1,5 @@
+import AnswerFeedback from './AnswerFeedback'
+
 export default function QuizQuestion({ question, selectedOptionId, onSelect }) {
   const answered = selectedOptionId !== null
   const isCorrect = selectedOptionId === question.correctOptionId
@@ -38,27 +40,7 @@ export default function QuizQuestion({ question, selectedOptionId, onSelect }) {
         })}
       </div>
 
-      {answered && (
-        <div
-          className="mt-4 rounded-xl p-4 text-sm"
-          style={{
-            background: isCorrect ? 'var(--green-soft)' : 'var(--red-soft)',
-            color: isCorrect ? 'var(--green)' : 'var(--red)',
-            border: `1px solid ${isCorrect ? 'var(--green)' : 'var(--red)'}`,
-          }}
-        >
-          {isCorrect ? '✅ Correct. ' : '❌ Not quite. '}
-          {question.explanation}
-          {question.code && (
-            <div
-              className="text-xs font-semibold uppercase tracking-wide mt-1.5"
-              style={{ color: 'inherit', opacity: 0.7 }}
-            >
-              {question.code}
-            </div>
-          )}
-        </div>
-      )}
+      {answered && <AnswerFeedback question={question} isCorrect={isCorrect} className="mt-4" />}
     </div>
   )
 }
