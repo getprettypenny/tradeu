@@ -4,6 +4,9 @@ import FeedbackSheet from './FeedbackSheet'
 import ToolReward from './ToolReward'
 import QuizQuestion from './QuizQuestion'
 import WireQuestion from './WireQuestion'
+import PassFailQuestion from './PassFailQuestion'
+import SortQuestion from './SortQuestion'
+import TapQuestion from './TapQuestion'
 import Outlet from './scenes/Outlet'
 import { playBonus, playFound, playSceneClear, playTimeout } from '../lib/sound'
 import { loadRoomsSeen, recordRoomSeen } from '../lib/progress'
@@ -212,7 +215,8 @@ export default function Lesson({
   }, [questionIndex, retryTick])
 
   const isLastQuestion = questionIndex === lesson.questions.length - 1
-  const QuizVisual = question.visual ?? Outlet
+  // `visual: false` shows no picture (the newer lessons' guess questions).
+  const QuizVisual = question.visual === false ? null : (question.visual ?? Outlet)
 
   // "inspect" progress
   const totalViolations = !isQuiz ? question.hotspots.filter((h) => h.isViolation).length : 0
@@ -492,9 +496,15 @@ export default function Lesson({
             {isQuiz ? (
               question.interaction === 'wires' ? (
                 <WireQuestion question={question} selectedOptionId={selectedOptionId} onSelect={handleSelect} />
+              ) : question.interaction === 'passfail' ? (
+                <PassFailQuestion key={question.id} question={question} selectedOptionId={selectedOptionId} onSelect={handleSelect} />
+              ) : question.interaction === 'sort' ? (
+                <SortQuestion key={question.id} question={question} selectedOptionId={selectedOptionId} onSelect={handleSelect} />
+              ) : question.interaction === 'tap' ? (
+                <TapQuestion key={question.id} question={question} selectedOptionId={selectedOptionId} onSelect={handleSelect} />
               ) : (
                 <>
-                  <QuizVisual />
+                  {QuizVisual && <QuizVisual />}
                   <QuizQuestion question={question} selectedOptionId={selectedOptionId} onSelect={handleSelect} />
                 </>
               )

@@ -2,24 +2,24 @@
   "length": 30,
   "days": [
     {
-      "title": "Your first job: the bathroom",
-      "teaser": "One outlet in here would fail inspection. Can you find it?"
+      "title": "Your first inspection",
+      "teaser": "Three rooms, five mistakes. Can you find them all?"
     },
     {
       "title": "Volts, amps and watts",
       "teaser": "The three numbers behind everything you plug in."
     },
     {
-      "title": "The kitchen",
-      "teaser": "Two mistakes are hiding next to the sink and stove."
-    },
-    {
-      "title": "Why breakers trip",
-      "teaser": "What a breaker is really protecting, and why you can't just upsize it."
+      "title": "Circuits and breakers",
+      "teaser": "What a breaker really protects, and how to spot one that tripped."
     },
     {
       "title": "Know your wires",
       "teaser": "Black, white, green, bare. Which one can hurt you?"
+    },
+    {
+      "title": "Outlets up close",
+      "teaser": "Brass screws, silver screws, and why one slot is taller."
     },
     {
       "title": "The garage workshop",
