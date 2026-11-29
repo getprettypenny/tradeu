@@ -6,7 +6,7 @@
 # Usage:
 #   ./scripts/daily-email.sh deploy            upload aws/daily-email/index.mjs
 #   ./scripts/daily-email.sh test you@x.com    send today's email to one address
-#   ./scripts/daily-email.sh test you@x.com 2  send the 25-day path's Day 2 email instead
+#   ./scripts/daily-email.sh test you@x.com learner  the version with the "continue my lessons" link
 #   ./scripts/daily-email.sh logs              the last day of logs
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,16 +25,15 @@ case "${1:-}" in
   deploy)
     tmp="$(mktemp -d)"
     cp aws/daily-email/index.mjs "$tmp/"
-    cp src/lessons/path-titles.json "$tmp/"
-    (cd "$tmp" && zip -q function.zip index.mjs path-titles.json)
+    (cd "$tmp" && zip -q function.zip index.mjs)
     aws lambda update-function-code --region "$REGION" --function-name "$FUNCTION" \
       --zip-file "fileb://$tmp/function.zip" --query 'LastModified' --output text
     echo "Deployed. Give it ~10 seconds before a test send."
     ;;
   test)
-    to="${2:?Usage: $0 test you@example.com [path-day]}"
-    day="${3:-null}"
-    payload="$(printf '{"action":"test","key":"%s","to":"%s","day":%s}' "$(run_key)" "$to" "$day")"
+    to="${2:?Usage: $0 test you@example.com [learner]}"
+    learner=false; [ "${3:-}" = learner ] && learner=true
+    payload="$(printf '{"action":"test","key":"%s","to":"%s","learner":%s}' "$(run_key)" "$to" "$learner")"
     out="$(mktemp)"
     aws lambda invoke --region "$REGION" --function-name "$FUNCTION" \
       --cli-binary-format raw-in-base64-out --payload "$payload" "$out" --query 'FunctionError' --output text

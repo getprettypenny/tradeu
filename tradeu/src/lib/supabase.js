@@ -23,7 +23,7 @@ export async function sendMagicLink(email) {
   if (!supabase) throw new Error('Account sync is not configured')
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${window.location.origin}/play` },
+    options: { emailRedirectTo: `${window.location.origin}${window.location.pathname === '/learn' ? '/learn' : '/play'}` },
   })
   if (error) throw error
 }

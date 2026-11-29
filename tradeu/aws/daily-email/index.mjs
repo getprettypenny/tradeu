@@ -12,10 +12,6 @@
 // the function can't trigger a mailing.
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2'
 import { LambdaClient, GetFunctionUrlConfigCommand } from '@aws-sdk/client-lambda'
-import { readFileSync } from 'node:fs'
-
-// Copied from src/lessons/path-titles.json by scripts/daily-email.sh.
-const PATH = JSON.parse(readFileSync(new URL('./path-titles.json', import.meta.url), 'utf8'))
 
 const { SUPABASE_URL, SUPABASE_SERVICE_KEY, FROM_ADDRESS, MAILING_ADDRESS, RUN_KEY, AWS_LAMBDA_FUNCTION_NAME } = process.env
 
@@ -93,7 +89,11 @@ async function functionUrl() {
 
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-function content(today) {
+// Everyone gets today's Daily Inspection. People who signed up from the
+// 30 lessons (path_start set) also get a nudge back to them; the server
+// doesn't know which lesson they're on, and /learn picks up where they
+// left off.
+function content(today, learner = false) {
   const number = dailyNumber(today)
   const saturday = isInspectionDay(today)
   const link = `${SITE}/daily?utm_source=email&utm_medium=daily&utm_campaign=daily-email&utm_content=${number}`
@@ -107,33 +107,14 @@ function content(today) {
       : 'Something in this room would fail inspection. Can you spot it? Takes about 2 minutes.',
     button: saturday ? 'Start Inspection Day' : "Play today's room",
     link,
+    extra: learner
+      ? {
+          line: 'Your next lesson is waiting too.',
+          button: 'Continue my lessons',
+          link: `${SITE}/learn?utm_source=email&utm_medium=daily&utm_campaign=daily-email&utm_content=lessons`,
+        }
+      : null,
   }
-}
-
-// A path subscriber's email for their day `n` (they started on
-// day 1 at signup, so the first email is day 2).
-function pathContent(n) {
-  const meta = PATH.days[n - 1]
-  return {
-    subject: `⚡ Day ${n} of ${PATH.length}: ${meta.title}`,
-    headline: `Day ${n}: ${meta.title}`,
-    line: meta.teaser,
-    button: `Start Day ${n}`,
-    link: `${SITE}/learn?day=${n}&utm_source=email&utm_medium=path&utm_campaign=path-email&utm_content=day${n}`,
-    footer: `You get this because you started ${PATH.length} Days of Electricity on TradeUni.`,
-  }
-}
-
-// Which day a path subscriber is on, or null when there's nothing to
-// send: before day 2, after the last day, or a day not written yet.
-function pathDayFor(start, today) {
-  const n = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000) + 1
-  if (n < 2 || n > PATH.length) return null
-  if (!PATH.days[n - 1]) {
-    console.error('path day not written yet', n)
-    return null
-  }
-  return n
 }
 
 function render(c, unsubUrl) {
@@ -144,6 +125,7 @@ function render(c, unsubUrl) {
     '',
     `${c.button}: ${c.link}`,
     '',
+    ...(c.extra ? [`${c.extra.line} ${c.extra.button}: ${c.extra.link}`, ''] : []),
     'Keep your streak going! 🔥',
     '',
     '--',
@@ -160,6 +142,7 @@ function render(c, unsubUrl) {
 <h1 style="margin:0 0 12px;font-size:24px">${escapeHtml(c.headline)}</h1>
 <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#3d424a">${escapeHtml(c.line)}</p>
 <a href="${c.link}" style="display:block;background:#ffd21f;color:#090b0e;text-align:center;font-weight:bold;font-size:16px;padding:14px 20px;border-radius:12px;text-decoration:none">${escapeHtml(c.button)}</a>
+${c.extra ? `<p style="margin:20px 0 0;font-size:14px;color:#3d424a">${escapeHtml(c.extra.line)} <a href="${c.extra.link}" style="color:#1a1d21;font-weight:bold">${escapeHtml(c.extra.button)} →</a></p>` : ''}
 <p style="margin:20px 0 0;font-size:14px;color:#3d424a">Keep your streak going! 🔥</p>
 </td></tr></table>
 <p style="max-width:480px;margin:16px auto 0;font-size:11px;line-height:1.5;color:#8a8f98">
@@ -197,9 +180,9 @@ function mime({ to, subject, text, html, unsubUrl }) {
   ].join('\r\n')
 }
 
-async function sendOne(to, token, today, pathDay = null) {
+async function sendOne(to, token, today, learner = false) {
   const unsubUrl = `${await functionUrl()}?t=${encodeURIComponent(token)}`
-  const c = pathDay ? pathContent(pathDay) : content(today)
+  const c = content(today, learner)
   const { text, html } = render(c, unsubUrl)
   const raw = mime({ to, subject: c.subject, text, html, unsubUrl })
   await ses.send(new SendEmailCommand({ Content: { Raw: { Data: Buffer.from(raw) } } }))
@@ -210,15 +193,9 @@ async function sendDaily() {
   const due = await dueToday(today)
   let sent = 0
   const failed = []
-  let skipped = 0
   for (const sub of due) {
-    const day = sub.path_start ? pathDayFor(sub.path_start, today) : null
-    if (sub.path_start && !day) {
-      skipped++
-      continue
-    }
     try {
-      await sendOne(sub.email, sub.unsubscribe_token, today, day)
+      await sendOne(sub.email, sub.unsubscribe_token, today, Boolean(sub.path_start))
       await markSent(sub.email, today)
       sent++
     } catch (err) {
@@ -226,8 +203,8 @@ async function sendDaily() {
       console.error('send failed', sub.email, err.message)
     }
   }
-  console.log(JSON.stringify({ today, due: due.length, sent, skipped, failed: failed.length }))
-  return { today, due: due.length, sent, skipped, failed: failed.length }
+  console.log(JSON.stringify({ today, due: due.length, sent, failed: failed.length }))
+  return { today, due: due.length, sent, failed: failed.length }
 }
 
 // ---------- unsubscribe page (function URL) ----------
@@ -264,7 +241,7 @@ export async function handler(event) {
   if (!RUN_KEY || event.key !== RUN_KEY) throw new Error('Missing or wrong run key')
   if (event.action === 'send') return sendDaily()
   if (event.action === 'test' && event.to) {
-    await sendOne(event.to, '00000000-0000-0000-0000-000000000000', event.date ?? todayKey(), event.day ?? null)
+    await sendOne(event.to, '00000000-0000-0000-0000-000000000000', event.date ?? todayKey(), Boolean(event.learner))
     return { tested: event.to }
   }
   throw new Error(`Unknown action: ${event.action}`)

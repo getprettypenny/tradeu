@@ -182,11 +182,11 @@ export default function DailyPage() {
       {result && <ShareButton number={daily.number} title={daily.title} result={result} streakDays={streakDays} />}
 
       <Link
-        to="/play"
-        className="text-center text-sm font-semibold underline mt-2"
-        style={{ color: 'var(--ink-2)' }}
+        to="/learn?utm_source=daily"
+        className="rounded-xl py-3 text-center text-sm font-bold"
+        style={{ color: 'var(--ink)', border: '2px solid var(--ink)' }}
       >
-        Can't wait? Play more rooms now
+        Can't wait? Learn electricity in 30 lessons →
       </Link>
     </div>,
   )

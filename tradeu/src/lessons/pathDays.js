@@ -20,7 +20,7 @@ const q = (id, jobLabel, narrative, prompt, options, correctOptionId, explanatio
 })
 const panel = { visual: BreakerPanel }
 
-// Day 12: reading the breaker panel
+// Lesson 12: reading the breaker panel
 const panelDay = [
   q('panel-main', 'The Panel', 'Open the panel door. The big breaker at the top is different from the rest.', 'What does the main breaker do?',
     [['all', 'Shuts off power to the whole house'], ['kitchen', 'Runs the kitchen only'], ['spare', 'It’s a spare for emergencies'], ['meter', 'Measures how much power you use']],
@@ -36,7 +36,7 @@ const panelDay = [
     '36', 'Code wants a clear working space about 36 inches deep and 30 inches wide, so nobody works on a live panel squeezed against shelves.', panel),
 ]
 
-// Day 13: outlets up close
+// Lesson 13: outlets up close
 const outletDay = [
   q('outlet-brass', 'Outlet Anatomy', 'Flip a new outlet over. One side has brass screws, the other silver.', 'Which wire goes on the brass screw?',
     [['hot', 'The hot (black) wire'], ['neutral', 'The neutral (white) wire'], ['ground', 'The ground wire'], ['any', 'Any wire, it doesn’t matter']],
@@ -52,7 +52,7 @@ const outletDay = [
     'swapped', 'Reversed polarity can leave a device "off" but still live inside. Swap the wires to the right screws.'),
 ]
 
-// Day 14: switches
+// Lesson 14: switches
 const switchDay = [
   q('switch-hot', 'Switches', 'A switch turns a light on and off by breaking one wire.', 'Which wire should a switch break?',
     [['hot', 'The hot wire'], ['neutral', 'The neutral wire'], ['ground', 'The ground wire'], ['either', 'Either one works the same']],
@@ -69,7 +69,7 @@ const switchDay = [
     'both', 'Code generally requires stair lights to be switchable from each floor, so nobody walks stairs in the dark.'),
 ]
 
-// Day 15: wire size
+// Lesson 15: wire size
 const gaugeDay = [
   q('gauge-number', 'Wire Size', 'Wire is measured in gauge (AWG).', 'Which wire is thicker: 12-gauge or 14-gauge?',
     [['12', '12-gauge'], ['14', '14-gauge'], ['same', 'They’re the same'], ['depends', 'Depends on the color']],
@@ -85,7 +85,7 @@ const gaugeDay = [
     'three', '12/2 means two insulated 12-gauge conductors (black and white), plus a ground.'),
 ]
 
-// Day 16: boxes and connections
+// Lesson 16: boxes and connections
 const boxDay = [
   q('box-splice', 'Boxes', 'You need to join two wires in the middle of a wall.', 'Where can that splice go?',
     [['box', 'Inside an electrical box'], ['tape', 'In the wall, wrapped in tape'], ['insulation', 'Tucked in the insulation'], ['anywhere', 'Anywhere it fits']],
@@ -101,7 +101,7 @@ const boxDay = [
     'cover', 'Every junction box gets a cover, even out of sight. Open boxes are one of the most common violations.'),
 ]
 
-// Day 17: grounding
+// Lesson 17: grounding
 const groundDay = [
   q('ground-why', 'Grounding', 'A loose hot wire touches the metal case of a washer.', 'What does the ground wire do?',
     [['path', 'Gives the current an easy path, so the breaker trips'], ['nothing', 'Nothing until lightning strikes'], ['power', 'Carries extra power'], ['quiet', 'Keeps the motor quiet']],
@@ -117,7 +117,7 @@ const groundDay = [
     'no-path', 'The third prong is the fault path. Cut it off and a fault can energize the case, with you holding it.'),
 ]
 
-// Day 18: kitchen rules
+// Lesson 18: kitchen rules
 const kitchenRulesDay = [
   q('kitchen-circuits', 'Kitchen Rules', 'The kitchen counter outlets power toasters, kettles and mixers.', 'How many 20-amp circuits does code generally require for them?',
     [['2', 'At least two'], ['1', 'One is enough'], ['0', 'None, use 15-amp'], ['5', 'One per outlet']],
@@ -128,13 +128,13 @@ const kitchenRulesDay = [
     '4', 'No spot on the counter should be more than 2 feet from an outlet, so outlets go about every 4 feet. That keeps cords off the sink and stove.'),
   q('kitchen-gfci', 'Kitchen Rules', 'Counter outlets, wet hands, a sink nearby.', 'What protection do counter outlets need?',
     [['gfci', 'GFCI'], ['none', 'None'], ['surge', 'A surge strip'], ['cover', 'Just a cover plate']],
-    'gfci', 'Kitchen counter outlets need GFCI. Remember Day 7?'),
+    'gfci', 'Kitchen counter outlets need GFCI. Remember Lesson 7?'),
   q('kitchen-fridge', 'Kitchen Rules', 'The fridge, the microwave and the counter outlets all share one circuit.', 'What’s the likely result?',
     [['trips', 'A breaker that trips every time two run at once'], ['fine', 'Nothing, kitchens are built for it'], ['cheaper', 'Lower bills'], ['faster', 'Faster cooking']],
-    'trips', 'Big kitchen loads need their own circuits. Do the math from Day 2: a microwave alone is 10 amps.'),
+    'trips', 'Big kitchen loads need their own circuits. Do the math from Lesson 2: a microwave alone is 10 amps.'),
 ]
 
-// Day 19: bathroom rules
+// Lesson 19: bathroom rules
 const bathRulesDay = [
   q('bath-circuit', 'Bathroom Rules', 'Hair dryers pull a lot of power.', 'What size circuit does code generally require for bathroom outlets?',
     [['20', '20 amps'], ['15', '15 amps'], ['10', '10 amps'], ['50', '50 amps']],
@@ -151,7 +151,7 @@ const bathRulesDay = [
     'wet', 'Above a shower, fixtures need a damp or wet rating, depending on how close they are to the water.'),
 ]
 
-// Day 20: outdoors and garage
+// Lesson 20: outdoors and garage
 const outdoorDay = [
   q('outdoor-gfci', 'Outdoors', 'Rain, sprinklers, a muddy yard.', 'What do outdoor outlets need?',
     [['gfci', 'GFCI protection'], ['none', 'Nothing extra'], ['afci', 'AFCI only'], ['fuse', 'A fuse']],
@@ -164,10 +164,10 @@ const outdoorDay = [
     'front-back', 'New houses generally need at least one outdoor outlet in front and one in back, reachable from the ground.'),
   q('garage-gfci', 'Garage', 'Garages get wet: snow on the car, a hose, a concrete floor.', 'What do garage outlets need?',
     [['gfci', 'GFCI protection'], ['none', 'Nothing'], ['twist', 'Twist-lock plugs'], ['afci-only', 'AFCI only']],
-    'gfci', 'Garage outlets need GFCI. You saw this on Day 6.'),
+    'gfci', 'Garage outlets need GFCI. You saw this in Lesson 6.'),
 ]
 
-// Day 21: lights and fans
+// Lesson 21: lights and fans
 const lightingDay = [
   q('fan-box', 'Lights & Fans', 'You’re swapping a light fixture for a ceiling fan.', 'What about the box in the ceiling?',
     [['rated', 'It has to be rated to hold a fan'], ['any', 'Any box works'], ['bigger', 'Any bigger box'], ['none', 'Fans don’t need a box']],
@@ -184,7 +184,7 @@ const lightingDay = [
     'compatible', 'Old dimmers were built for incandescent bulbs. Use an LED-compatible dimmer and dimmable bulbs.'),
 ]
 
-// Day 22: 240-volt appliances
+// Lesson 22: 240-volt appliances
 const twoFortyDay = [
   q('240-which', '240 Volts', 'Most outlets are 120 volts.', 'Which of these usually runs on 240 volts?',
     [['dryer', 'An electric clothes dryer'], ['tv', 'A TV'], ['lamp', 'A lamp'], ['phone', 'A phone charger']],
@@ -197,10 +197,10 @@ const twoFortyDay = [
     '240', 'Level 1 is a regular outlet. Level 2 runs on 240 volts, which is why EV charger installs are booming work for electricians.'),
   q('240-math', '240 Volts', 'A 9,600-watt range runs on 240 volts.', 'How many amps does it draw at full power?',
     [['40', '40 amps'], ['80', '80 amps'], ['24', '24 amps'], ['400', '400 amps']],
-    '40', 'Amps = watts ÷ volts. 9,600 ÷ 240 = 40. Same formula from Day 2, bigger numbers.'),
+    '40', 'Amps = watts ÷ volts. 9,600 ÷ 240 = 40. Same formula from Lesson 2, bigger numbers.'),
 ]
 
-// Day 23: tools of the trade
+// Lesson 23: tools of the trade
 const toolsDay = [
   q('tool-ncv', 'Tools', 'A pen-shaped tester beeps near a live wire without touching it.', 'What’s its limit?',
     [['confirm', 'It’s a quick check. Confirm with a meter before you touch'], ['perfect', 'It’s always right'], ['amps', 'It measures amps'], ['none', 'It has no limits']],
@@ -216,7 +216,7 @@ const toolsDay = [
     'lock', 'Lockout/tagout: a lock and a tag that say "don’t touch, someone’s working." Electricians do this on every job.'),
 ]
 
-// Day 24: shock safety
+// Lesson 24: shock safety
 const shockDay = [
   q('shock-gfci-ma', 'Shock Safety', 'GFCIs react to tiny leaks of current.', 'Roughly how much leaking current trips a GFCI?',
     [['5ma', 'About 5 milliamps (0.005 amps)'], ['5a', 'About 5 amps'], ['15a', '15 amps'], ['1a', '1 amp']],
@@ -232,7 +232,7 @@ const shockDay = [
     'heart', 'Hand-to-hand current crosses the chest. The one-hand habit keeps that path closed.'),
 ]
 
-// Day 25: troubleshooting
+// Lesson 25: troubleshooting
 const troubleDay = [
   q('trouble-dead', 'Troubleshooting', 'Bathroom outlet is dead. The breaker looks fine.', 'Where do you check first?',
     [['gfci', 'For a tripped GFCI, maybe in another room'], ['replace', 'Replace the outlet'], ['panel', 'Replace the panel'], ['call', 'Call the power company']],
@@ -248,7 +248,7 @@ const troubleDay = [
     'service', 'House-wide flicker points at the main connections or an overloaded service. Single-light flicker is usually local.'),
 ]
 
-// Day 26: old wiring
+// Lesson 26: old wiring
 const oldWiringDay = [
   q('old-knob', 'Old Wiring', 'Porcelain knobs and tubes in a 1920s attic, buried under new insulation.', 'Why is that a concern?',
     [['heat', 'Knob-and-tube needs open air to stay cool, and has no ground'], ['look', 'It looks old'], ['magnet', 'It attracts mice'], ['fine', 'It isn’t, it’s fine']],
@@ -261,10 +261,10 @@ const oldWiringDay = [
     'gfci', 'You saw this in the Old House: GFCI protection, labeled "No equipment ground." Never jump neutral to ground.'),
   q('old-fuse', 'Old Wiring', 'A fuse keeps blowing, so someone puts in a bigger fuse.', 'Why is that dangerous?',
     [['wire', 'The wire is the same size, and now it can overheat'], ['fine', 'It isn’t, it fixes the problem'], ['bill', 'It raises the bill'], ['noise', 'It’s noisy']],
-    'wire', 'Same as Day 4’s breaker: the wire decides the size. A bigger fuse just lets the wire cook. You saw this in the basement on Day 11.'),
+    'wire', 'Same as Lesson 4’s breaker: the wire decides the size. A bigger fuse just lets the wire cook. You saw this in the basement in Lesson 11.'),
 ]
 
-// Day 27: permits and inspections
+// Lesson 27: permits and inspections
 const permitDay = [
   q('permit-why', 'Permits', 'Most places require a permit before you add new wiring.', 'Why?',
     [['inspect', 'So an inspector checks the work is safe'], ['tax', 'Just to collect fees'], ['paperwork', 'For paperwork only'], ['insurance', 'Only for insurance']],
@@ -280,7 +280,7 @@ const permitDay = [
     'ahj', 'The inspector, called the AHJ, has the final word. Good electricians learn what their local inspectors look for.'),
 ]
 
-// Day 28: becoming an electrician
+// Lesson 28: becoming an electrician
 const careerDay = [
   q('career-path', 'The Trade', 'Most electricians start out the same way.', 'What’s the usual first step?',
     [['apprentice', 'An apprenticeship: paid work plus classes'], ['degree', 'A four-year degree'], ['master', 'Start as a master'], ['online', 'An online quiz']],
@@ -294,17 +294,17 @@ const careerDay = [
     'order', 'Apprentice, then journeyman (licensed to work on your own), then master (can pull permits and run jobs in many states).'),
   q('career-exam', 'The Trade', 'To become a journeyman, most states require an exam.', 'What’s it mostly about?',
     [['nec', 'The electrical code and theory, like this course'], ['math-only', 'Only math'], ['history', 'History of electricity'], ['none', 'There’s no exam']],
-    'nec', 'Code, theory and calculations: what you’ve been practicing for 28 days.'),
+    'nec', 'Code, theory and calculations: what you’ve been practicing for 28 lessons.'),
 ]
 
-// Day 29: final review
+// Lesson 29: final review
 const reviewDay = [
   q('review-ohms', 'Final Review', 'Quick math: a 1,800-watt space heater on 120 volts.', 'How many amps?',
     [['15', '15 amps'], ['18', '18 amps'], ['12', '12 amps'], ['150', '150 amps']],
     '15', '1,800 ÷ 120 = 15 amps. That fills a whole 15-amp circuit by itself.'),
   q('review-wire', 'Final Review', 'A 20-amp breaker is feeding 14-gauge copper.', 'Pass or fail?',
     [['fail', 'Fail: 14-gauge is limited to 15 amps'], ['pass', 'Pass'], ['depends', 'Depends on the color'], ['pass-led', 'Pass if it’s for LEDs']],
-    'fail', 'Day 4 and Day 15: 14-gauge, 15 amps. 12-gauge, 20 amps.'),
+    'fail', 'Lessons 4 and 15: 14-gauge, 15 amps. 12-gauge, 20 amps.'),
   q('review-gfci', 'Final Review', 'One of these is the odd one out.', 'Which outlet does NOT normally need GFCI?',
     [['living', 'A living room wall outlet'], ['bath', 'Bathroom'], ['garage', 'Garage'], ['outdoor', 'Outdoor']],
     'living', 'Bathrooms, garages, outdoors, kitchen counters: GFCI. A regular living room outlet usually gets AFCI instead.'),
@@ -313,20 +313,20 @@ const reviewDay = [
     'test', 'Test before you touch. Every time.'),
 ]
 
-// Day 30: final inspection
+// Lesson 30: final inspection
 const finalDay = [
   q('final-1', 'Final Inspection', 'Last day. A homeowner shows you their garage: no GFCI, a cord stapled to the wall, a buried junction box.', 'How many violations?',
     [['3', 'All three'], ['1', 'Just one'], ['2', 'Two'], ['0', 'None']],
-    '3', 'All three. Garage GFCI (Day 20), cords aren’t permanent wiring (Day 11), and junction boxes stay accessible (Day 16).'),
+    '3', 'All three. Garage GFCI (Lesson 20), cords aren’t permanent wiring (Lesson 11), and junction boxes stay accessible (Lesson 16).'),
   q('final-2', 'Final Inspection', 'Bathroom: a 15-amp circuit, a GFCI outlet by the sink, and a fan-light over the shower rated for wet locations.', 'What fails?',
     [['circuit', 'The 15-amp circuit, since bathrooms need 20'], ['gfci', 'The GFCI'], ['fan', 'The fan-light'], ['none', 'Nothing fails']],
-    'circuit', 'Bathroom outlets get a 20-amp circuit (Day 19). The rest passes.'),
+    'circuit', 'Bathroom outlets get a 20-amp circuit (Lesson 19). The rest passes.'),
   q('final-3', 'Final Inspection', 'Subpanel in a detached garage: neutral and ground bars tied together.', 'Pass or fail?',
     [['fail', 'Fail: bond neutral and ground only at the main service'], ['pass', 'Pass'], ['depends', 'Pass if it’s labeled'], ['better', 'Pass, it’s extra safe']],
-    'fail', 'Day 17: bonded once, at the main service. Subpanels keep them separate.', panel),
-  q('final-4', 'Final Inspection', 'You’ve inspected 30 days of rooms, panels and circuits.', 'What’s the most important habit in this trade?',
+    'fail', 'Lesson 17: bonded once, at the main service. Subpanels keep them separate.', panel),
+  q('final-4', 'Final Inspection', 'You’ve inspected 30 lessons’ worth of rooms, panels and circuits.', 'What’s the most important habit in this trade?',
     [['safety', 'Safety first: test before you touch'], ['speed', 'Speed'], ['cheap', 'Using the cheapest parts'], ['skip', 'Skipping permits']],
-    'safety', 'Every good electrician says the same thing. You made it through all 30 days. 🎓'),
+    'safety', 'Every good electrician says the same thing. You made it through all 30 lessons. 🎓'),
 ]
 
 // Days 12-30, in order.

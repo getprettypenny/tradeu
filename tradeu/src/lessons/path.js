@@ -2,23 +2,20 @@ import { electricalBasicsLesson } from './electricalBasics'
 import { oldHouseLesson } from './oldHouse'
 import { knowYourWiresLesson } from './knowYourWires'
 import { gfciAfciLesson } from './gfciAfci'
-import { daysBetween } from '../lib/progress'
 import titles from './path-titles.json'
 import { LATER_DAYS } from './pathDays'
 
-// "30 Days of Electricity": a drip course anyone can start any day.
-// Day 1 is the day they start; each new day unlocks one lesson, and the
-// morning email (aws/daily-email) links to it. Missed days stay open to
-// catch up, but nothing unlocks early: the daily pull is the point.
+// "Learn Electricity in 30 Lessons": play as many as you like, in
+// order. Finishing a lesson unlocks the next one (like Duolingo); the
+// Daily Inspection (/daily) is the separate new-game-every-day pull.
 //
-// Titles and teasers live in path-titles.json so the email Lambda
-// can use the same ones. Add a day there AND here; DAYS only needs to
-// stay about a week ahead of the earliest player.
+// Titles and teasers live in path-titles.json. Add a lesson there AND
+// here.
 export const PATH_LENGTH = titles.length
 
 const room = (lesson, id) => lesson.questions.find((q) => q.id === id)
 
-// Day 2: new quiz. Arithmetic only, no code rules.
+// Lesson 2: new quiz. Arithmetic only, no code rules.
 const voltsAmpsWatts = [
   {
     id: 'vaw-water',
@@ -78,11 +75,11 @@ const voltsAmpsWatts = [
       { id: '15000', label: '15,000 watts' },
     ],
     correctOptionId: '1800',
-    explanation: '15 amps × 120 volts = 1,800 watts. Tomorrow: what happens when you go over.',
+    explanation: '15 amps × 120 volts = 1,800 watts. Soon: what happens when you go over.',
   },
 ]
 
-// Day 4: new quiz. The one code rule here (14-gauge copper on at most a
+// Lesson 4: new quiz. The one code rule here (14-gauge copper on at most a
 // 15-amp breaker, 12-gauge on 20) is the NEC's small-conductor rule.
 const whyBreakersTrip = [
   {
@@ -154,7 +151,7 @@ const DAYS = [
   [
     {
       ...bathroom,
-      jobLabel: 'Day 1 on the job: Bathroom',
+      jobLabel: 'Your first job: Bathroom',
       narrative: 'You just landed your first electrical job! Check your work. Start here: tap the outlet next to the sink.',
     },
   ],
@@ -171,9 +168,6 @@ const DAYS = [
   ...LATER_DAYS,
 ]
 
-// How many days have content right now (≤ PATH_LENGTH).
-export const PATH_READY = DAYS.length
-
 export function pathDay(n) {
   const meta = titles.days[n - 1]
   const questions = DAYS[n - 1]
@@ -181,10 +175,10 @@ export function pathDay(n) {
   return {
     id: `path-day-${n}`,
     day: n,
-    title: `Day ${n}: ${meta.title}`,
+    title: `Lesson ${n}: ${meta.title}`,
     shortTitle: meta.title,
     teaser: meta.teaser,
-    // Day 1's guide ring stays (it's the tutorial); later rooms find
+    // Lesson 1's guide ring stays (it's the tutorial); later rooms find
     // their own way.
     questions: questions.map((q, i) => (n === 1 && i === 0 ? q : { ...q, guideHotspotId: undefined })),
   }
@@ -212,14 +206,9 @@ export function savePath(path) {
   }
 }
 
-// Shifts a YYYY-MM-DD key by `days`.
-export function shiftDate(dateKey, days) {
-  const d = new Date(`${dateKey}T12:00:00`)
-  d.setDate(d.getDate() + days)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-// The newest day unlocked for someone who started on `start`.
-export function unlockedDay(start, today) {
-  return Math.min(PATH_LENGTH, daysBetween(start, today) + 1)
+// The lesson to play next: the first one not done yet, or null when
+// all of them are. Everything up to it is open; everything after is locked.
+export function nextLesson(path) {
+  for (let n = 1; n <= PATH_LENGTH; n++) if (!path.done.includes(n) && pathDay(n)) return n
+  return null
 }

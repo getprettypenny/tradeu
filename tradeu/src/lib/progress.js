@@ -299,13 +299,14 @@ export function savePersona(persona) {
 
 // Everything beyond lessons/bolts/xp that an account should carry to a
 // new device: the toolbox, the streak and its history, daily results,
-// and the persona pick. Synced as one `extras` JSON blob (raw
+// the persona pick, and the 30-lesson path. Synced as one `extras` JSON blob (raw
 // localStorage strings keyed by storage key) in player_progress.
 const TOOLBOX_STORAGE_KEY = 'tradeu:toolbox'
+const PATH_STORAGE_KEY = 'tradeu:path' // the 30 lessons (lessons/path.js)
 const STREAK_GROUP = [STREAK_KEY, LAST_PLAYED_KEY, FREEZES_KEY]
 
 export function snapshotExtras() {
-  const keys = [TOOLBOX_STORAGE_KEY, ...STREAK_GROUP, PLAYED_DAYS_KEY, DAILY_RESULTS_KEY, PERSONA_KEY]
+  const keys = [TOOLBOX_STORAGE_KEY, ...STREAK_GROUP, PLAYED_DAYS_KEY, DAILY_RESULTS_KEY, PERSONA_KEY, PATH_STORAGE_KEY]
   const out = {}
   try {
     for (const k of keys) {
@@ -348,6 +349,14 @@ export function mergeExtras(remote) {
     const localLast = local[LAST_PLAYED_KEY] ?? ''
     if (remoteLast > localLast) {
       for (const k of STREAK_GROUP) if (remote[k] !== undefined) localStorage.setItem(k, remote[k])
+    }
+
+    const localPath = parseJson(local[PATH_STORAGE_KEY], null)
+    const remotePath = parseJson(remote[PATH_STORAGE_KEY], null)
+    if (remotePath && Array.isArray(remotePath.done)) {
+      const done = [...new Set([...(localPath?.done ?? []), ...remotePath.done])].sort((a, b) => a - b)
+      const starts = [localPath?.start, remotePath.start].filter((d) => typeof d === 'string').sort()
+      localStorage.setItem(PATH_STORAGE_KEY, JSON.stringify({ start: starts[0] ?? '', done }))
     }
 
     if (!local[PERSONA_KEY] && remote[PERSONA_KEY]) localStorage.setItem(PERSONA_KEY, remote[PERSONA_KEY])
