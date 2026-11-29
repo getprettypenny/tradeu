@@ -299,34 +299,34 @@ const careerDay = [
 
 // Lesson 29: final review
 const reviewDay = [
-  q('review-ohms', 'Final Review', 'Quick math: a 1,800-watt space heater on 120 volts.', 'How many amps?',
+  q('review-ohms', 'Level 1 Review', 'Quick math: a 1,800-watt space heater on 120 volts.', 'How many amps?',
     [['15', '15 amps'], ['18', '18 amps'], ['12', '12 amps'], ['150', '150 amps']],
     '15', '1,800 ÷ 120 = 15 amps. That fills a whole 15-amp circuit by itself.'),
-  q('review-wire', 'Final Review', 'A 20-amp breaker is feeding 14-gauge copper.', 'Pass or fail?',
+  q('review-wire', 'Level 1 Review', 'A 20-amp breaker is feeding 14-gauge copper.', 'Pass or fail?',
     [['fail', 'Fail: 14-gauge is limited to 15 amps'], ['pass', 'Pass'], ['depends', 'Depends on the color'], ['pass-led', 'Pass if it’s for LEDs']],
     'fail', 'Lessons 4 and 15: 14-gauge, 15 amps. 12-gauge, 20 amps.'),
-  q('review-gfci', 'Final Review', 'One of these is the odd one out.', 'Which outlet does NOT normally need GFCI?',
+  q('review-gfci', 'Level 1 Review', 'One of these is the odd one out.', 'Which outlet does NOT normally need GFCI?',
     [['living', 'A living room wall outlet'], ['bath', 'Bathroom'], ['garage', 'Garage'], ['outdoor', 'Outdoor']],
     'living', 'Bathrooms, garages, outdoors, kitchen counters: GFCI. A regular living room outlet usually gets AFCI instead.'),
-  q('review-test', 'Final Review', 'The most important rule in the trade.', 'Before you touch any wire, what do you do?',
+  q('review-test', 'Level 1 Review', 'The most important rule in the trade.', 'Before you touch any wire, what do you do?',
     [['test', 'Shut it off and test it'], ['look', 'Look at it carefully'], ['label', 'Trust the panel label'], ['quick', 'Touch it quickly']],
     'test', 'Test before you touch. Every time.'),
 ]
 
 // Lesson 30: final inspection
 const finalDay = [
-  q('final-1', 'Final Inspection', 'Last day. A homeowner shows you their garage: no GFCI, a cord stapled to the wall, a buried junction box.', 'How many violations?',
+  q('final-1', 'Level 1 Inspection', 'Level 1 inspection. A homeowner shows you their garage: no GFCI, a cord stapled to the wall, a buried junction box.', 'How many violations?',
     [['3', 'All three'], ['1', 'Just one'], ['2', 'Two'], ['0', 'None']],
     '3', 'All three. Garage GFCI (Lesson 20), cords aren’t permanent wiring (Lesson 11), and junction boxes stay accessible (Lesson 16).'),
-  q('final-2', 'Final Inspection', 'Bathroom: a 15-amp circuit, a GFCI outlet by the sink, and a fan-light over the shower rated for wet locations.', 'What fails?',
+  q('final-2', 'Level 1 Inspection', 'Bathroom: a 15-amp circuit, a GFCI outlet by the sink, and a fan-light over the shower rated for wet locations.', 'What fails?',
     [['circuit', 'The 15-amp circuit, since bathrooms need 20'], ['gfci', 'The GFCI'], ['fan', 'The fan-light'], ['none', 'Nothing fails']],
     'circuit', 'Bathroom outlets get a 20-amp circuit (Lesson 19). The rest passes.'),
-  q('final-3', 'Final Inspection', 'Subpanel in a detached garage: neutral and ground bars tied together.', 'Pass or fail?',
+  q('final-3', 'Level 1 Inspection', 'Subpanel in a detached garage: neutral and ground bars tied together.', 'Pass or fail?',
     [['fail', 'Fail: bond neutral and ground only at the main service'], ['pass', 'Pass'], ['depends', 'Pass if it’s labeled'], ['better', 'Pass, it’s extra safe']],
     'fail', 'Lesson 17: bonded once, at the main service. Subpanels keep them separate.', panel),
-  q('final-4', 'Final Inspection', 'You’ve inspected 30 lessons’ worth of rooms, panels and circuits.', 'What’s the most important habit in this trade?',
+  q('final-4', 'Level 1 Inspection', 'You’ve inspected 30 lessons’ worth of rooms, panels and circuits.', 'What’s the most important habit in this trade?',
     [['safety', 'Safety first: test before you touch'], ['speed', 'Speed'], ['cheap', 'Using the cheapest parts'], ['skip', 'Skipping permits']],
-    'safety', 'Every good electrician says the same thing. You made it through all 30 lessons. 🎓'),
+    'safety', 'Every good electrician says the same thing. That’s Level 1. ⬆️'),
 ]
 
 // Days 12-30, in order.

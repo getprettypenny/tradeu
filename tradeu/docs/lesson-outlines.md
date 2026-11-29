@@ -1,6 +1,6 @@
-# Learn Electricity: 30 lesson outlines (draft)
+# Learn Electricity: Level 1 outlines (draft)
 
-Every lesson is 8–10 steps, about 3 minutes, and every step is a game. There are no reading screens. The teaching happens in the one- or two-sentence answer after each tap.
+Level 1 is 30 lessons. It's never "done": finishing it unlocks Level 2, and there's always a daily game. Every lesson is 8–10 steps, about 3 minutes, and every step is a game. There are no reading screens. The teaching happens in the one- or two-sentence answer after each tap.
 
 Three rules:
 1. **A new idea can be guessed.** The first time it comes up, the picture or story gives a clue.
@@ -246,13 +246,20 @@ The games:
 - Sort it: specialties (solar, EV chargers, commercial, low voltage)
 - On the job: you're 22 and want in. What's the first step?
 
-## Finale
+## Level 1 checkup
 
-**29. Final review**
+**29. Level 1 review**
 - Pass or Fail rapid round: one from each unit, no hints
 - Math: the hardest one yet
 
-**30. Final inspection**
-- Room: 🏠 three rooms with mixed violations from the whole course
+**30. Level 1 inspection**
+- Room: 🏠 three rooms with mixed violations from all of Level 1
 - Pass or Fail: "test before you touch"
-- 🎓 Graduation
+- Level up: ⬆️ Level 2 unlocks, with a sneak peek at its first lesson
+
+## What comes next
+
+- Level 2, Remodels and upgrades: panel upgrades, subpanels, load calculations, kitchen and bath remodels, EV chargers, solar and batteries, generators
+- Level 3, Commercial work: conduit and bending, three-phase power, motors, commercial lighting, fire alarm and low-voltage wiring
+- Level 4, Running the job: reading plans, estimating, the journeyman exam, inspections from the inspector's side, starting a business
+- Every day, at every level: the Daily Inspection (a new room each day) plus a Practice round of the questions you missed

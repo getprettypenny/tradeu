@@ -36,7 +36,7 @@ import {
 //   PathDayComplete   a lesson finished ({day, correct, total})
 //   PathSignupShown   the email ask appeared ({day, gate})
 //   PathSignup        email sent ({day, gate}, plus Meta's standard Lead)
-//   PathFinished      Lesson 30 done
+//   PathFinished      Lesson 30 done (Level 1 complete)
 const GATE_AT = 4
 
 function initialPath(today) {
@@ -216,15 +216,16 @@ export default function LearnPage() {
     return frame(
       <div className="flex flex-col gap-4 px-5 py-8">
         <p className="text-[11px] font-bold uppercase tracking-wide" style={{ color: 'var(--ink-3)' }}>
-          Learn Electricity · {path.done.length}/{PATH_LENGTH} lessons
+          Learn Electricity · Level 1 · {path.done.length}/{PATH_LENGTH}
         </p>
         <h1 className="text-2xl font-semibold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-          {day === PATH_LENGTH ? `🎓 You finished all ${PATH_LENGTH} lessons!` : `Lesson ${day} done! ✅`}
+          {day === PATH_LENGTH ? '⬆️ Level 1 complete!' : `Lesson ${day} done! ✅`}
         </h1>
         {day === PATH_LENGTH && (
           <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
             Volts and amps, panels, grounding, GFCI, old wiring, permits. You can walk into a room and spot what an
-            inspector would flag. That’s a real head start if you ever want to do this for a living.
+            inspector would flag. Next up is Level 2: remodels and upgrades, like panel upgrades, EV chargers and
+            solar. It’s on its way, and until then there’s a new Daily Inspection every day.
           </p>
         )}
         {score && (
@@ -256,7 +257,7 @@ export default function LearnPage() {
           className="w-full rounded-xl py-3 text-sm font-bold"
           style={{ background: 'transparent', color: 'var(--ink)', border: '2px solid var(--ink)' }}
         >
-          See all {PATH_LENGTH} lessons
+          See my lessons
         </button>
       </div>,
     )
@@ -270,14 +271,14 @@ export default function LearnPage() {
           ⚡ Learn Electricity
         </h1>
         <p className="text-sm mt-1" style={{ color: 'var(--ink-2)' }}>
-          {PATH_LENGTH} short lessons. Start as a beginner, finish thinking like an inspector.
+          Level 1: {PATH_LENGTH} short lessons. Start as a beginner and learn to think like an inspector.
         </p>
       </div>
 
       <div className="rounded-2xl p-4" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-bold">
-            {path.done.length}/{PATH_LENGTH} lessons done
+            Level 1 · {path.done.length}/{PATH_LENGTH} lessons
           </span>
         </div>
         <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--surface-2)' }}>
@@ -288,7 +289,7 @@ export default function LearnPage() {
         </div>
         {!upNext && (
           <p className="text-sm mt-3" style={{ color: 'var(--ink-2)' }}>
-            🎉 All {PATH_LENGTH} lessons done. You think like an inspector now.
+            ⬆️ Level 1 complete! Level 2 (remodels and upgrades) is on its way. Keep your streak going with the Daily Inspection.
           </p>
         )}
       </div>
