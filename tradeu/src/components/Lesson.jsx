@@ -28,9 +28,9 @@ const SHOW_ME_AFTER_MS = 15000
 // land from a hotspot and still count as tapping it. Twice the drawn
 // tap area, so a near miss on a phone still lands.
 const SNAP_RADIUS = 44
-// Volt's lines (components/Coach.jsx). One shows at a time, for a few
-// seconds, at moments Duolingo's owl would pipe up.
-const COACH_MS = 3600
+// Volt's lines (components/Coach.jsx), at moments Duolingo's owl would
+// pipe up. One shows at a time and stays until the player moves on to
+// the next item (a timer hid it before people finished reading).
 const COMBO_LINES = {
   3: '3 in a row! 🔥 You’re getting the hang of this.',
   5: '5 in a row! You’re on a roll!',
@@ -171,11 +171,6 @@ export default function Lesson({
   function say(text, mood) {
     setCoach({ key: Date.now(), text, mood })
   }
-  useEffect(() => {
-    if (!coach) return
-    const timer = setTimeout(() => setCoach(null), COACH_MS)
-    return () => clearTimeout(timer)
-  }, [coach])
 
   // Reported on mount: there's no Start button any more.
   useEffect(() => {
@@ -388,6 +383,7 @@ export default function Lesson({
   }
 
   function handleContinue() {
+    setCoach(null)
     if (!isQuiz) playSceneClear()
     onItemComplete?.(questionIndex, lesson.questions.length)
     const score = isQuiz
