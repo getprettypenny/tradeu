@@ -3,7 +3,7 @@ import { oldHouseLesson } from './oldHouse'
 import { gfciAfciLesson } from './gfciAfci'
 import titles from './path-titles.json'
 import { LATER_DAYS } from './pathDays'
-import { lesson1, lesson2, lesson3, lesson4, lesson5 } from './level1'
+import { lesson1, lesson2, lesson3, lesson4, lesson5, INTROS } from './level1'
 
 // "Learn Electricity in 30 Lessons": play as many as you like, in
 // order. Finishing a lesson unlocks the next one (like Duolingo); the
@@ -43,6 +43,7 @@ export function pathDay(n) {
     title: `Lesson ${n}: ${meta.title}`,
     shortTitle: meta.title,
     teaser: meta.teaser,
+    intro: INTROS[n],
     // Lesson 1's guide ring stays (it's the tutorial); later rooms find
     // their own way.
     questions: questions.map((q, i) => (n === 1 && i === 0 ? q : { ...q, guideHotspotId: undefined })),

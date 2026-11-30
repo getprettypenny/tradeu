@@ -190,6 +190,13 @@ export default function Lesson({
     recordRoomSeen()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questionIndex])
+  // Volt opens the lesson with its story line (lesson.intro), if any.
+  useEffect(() => {
+    if (lesson.intro) say(lesson.intro, 'go')
+    // once per lesson
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Progress cheers as each new item starts (lessons of 3+ items).
   useEffect(() => {
     const n = lesson.questions.length

@@ -2,6 +2,10 @@ import { electricalBasicsLesson } from './electricalBasics'
 import { guess, math, onTheJob, passFail, sortIt, tapIt, wire } from './games'
 import TrippedBreaker from '../components/pictures/TrippedBreaker'
 import OutletScrews from '../components/pictures/OutletScrews'
+import LivingRoom, { hotspots as livingRoomHotspots } from '../components/scenes/LivingRoom'
+import LaundryRoom, { hotspots as laundryHotspots } from '../components/scenes/LaundryRoom'
+import Basement, { hotspots as basementHotspots } from '../components/scenes/Basement'
+import KidsRoom, { hotspots as kidsRoomHotspots } from '../components/scenes/KidsRoom'
 
 // Level 1, Lessons 1-5, in the all-play format (docs/lesson-outlines.md).
 // Every step is a game and the explanation does the teaching, in the
@@ -14,26 +18,50 @@ import OutletScrews from '../components/pictures/OutletScrews'
 
 const room = (id) => electricalBasicsLesson.questions.find((q) => q.id === id)
 
+// A room to inspect, built from a scene and its hotspots.
+const inspect = (id, jobLabel, narrative, Scene, hotspots, completeMessage) => ({
+  id,
+  type: 'inspect',
+  jobLabel,
+  narrative,
+  Scene,
+  hotspots,
+  completeMessage,
+})
+
+// The story: you're a new apprentice, Volt is your sidekick, and each
+// lesson is a job for a customer. Volt says the intro as the lesson
+// opens (components/Lesson.jsx), and the customer turns up in the room
+// and the On the Job question.
+export const INTROS = {
+  1: 'Hi, I’m Volt! I’ll be your sidekick. First job: the Parkers’ new house.',
+  2: 'Mrs. Lopez’s living room keeps losing power. Let’s learn the math to find out why!',
+  3: 'The Nguyens’ breaker trips every single morning. Let’s figure out why.',
+  4: 'Mr. Bell wants new lights in his basement. First, you need to know your wires.',
+  5: 'Priya’s lamp shocked her while it was switched off! Let’s look inside her outlets.',
+}
+
 // ---------- Lesson 1: Your first inspection ----------
 // Where ad visitors land: straight into a room, three rooms in all.
 export const lesson1 = [
   {
     ...room('bathroom'),
-    jobLabel: 'Your first job: Bathroom',
+    jobLabel: 'The Parkers’ bathroom',
     narrative: 'You just landed your first electrical job! Check your work. Start here: tap the outlet next to the sink.',
   },
   passFail('l1-sink', ['🚰', '🔌'], 'A regular outlet, 2 feet from the kitchen sink', 'fail',
     'Outlets near water need GFCI, the kind with Test and Reset buttons that cut the power in a split second if someone gets shocked.'),
-  room('kitchen'),
+  { ...room('kitchen'), jobLabel: 'The Parkers’ kitchen' },
   passFail('l1-rug', ['🔌', '〰️', '🟫'], 'An extension cord running under a rug', 'fail',
     'A rug traps heat and hides wear, so the cord can overheat where nobody sees it.'),
-  room('garage'),
-  onTheJob('l1-job', 'The homeowner asks: “If something fails inspection, what happens?”', 'What do you tell them?',
+  { ...room('garage'), jobLabel: 'The Parkers’ garage' },
+  onTheJob('l1-job', 'Mr. Parker asks: “If something fails inspection, what happens?”', 'What do you tell them?',
     [['fine', 'They pay a fine and can leave it'], ['fix', 'It gets fixed, then inspected again'], ['sell', 'It only matters when they sell the house'], ['sticker', 'The inspector puts a warning sticker on it']],
     'fix', 'Failed work gets fixed and checked again, which is why pros inspect their own work first, like you just did.'),
 ]
 
 // ---------- Lesson 2: Volts, amps and watts ----------
+// Math, then a game that uses it, so it never reads like a worksheet.
 export const lesson2 = [
   guess('l2-amps', '', 'Electricity works a lot like water in a garden hose. Volts are how hard the water pushes.', 'So what would amps be?',
     [['size', 'How wide the hose is'], ['push', 'How hard it pushes'], ['flow', 'How much water flows through'], ['long', 'How long the hose is']],
@@ -44,20 +72,21 @@ export const lesson2 = [
   math('l2-microwave', 'A microwave says 1,200 watts on the back. Outlets in US homes are 120 volts.', 'How many amps does it pull?',
     [['100', '100 amps'], ['12', '12 amps'], ['10', '10 amps'], ['1', '1 amp']],
     '10', 'Watts ÷ volts = amps, so 1,200 ÷ 120 = 10. One microwave uses most of a circuit!'),
-  math('l2-phone', 'A phone charger uses about 12 watts.', 'How many amps is that on a 120-volt outlet?',
-    [['1', '1 amp'], ['12', '12 amps'], ['0.1', '0.1 amps'], ['10', '10 amps']],
-    '0.1', '12 ÷ 120 = 0.1 amps, so you can charge phones all day without tripping anything.'),
-  math('l2-dryer', 'A hair dryer on high uses 1,800 watts.', 'How many amps?',
-    [['18', '18 amps'], ['10', '10 amps'], ['15', '15 amps'], ['150', '150 amps']],
-    '15', '1,800 ÷ 120 = 15 amps: a whole circuit for one hair dryer.'),
   sortIt('l2-sort', '', 'Lots of power, or very little?',
     [['big', 'Lots of power'], ['small', 'Very little']],
     [['heater', '🔥', 'Space heater', 'big'], ['charger', '📱', 'Phone charger', 'small'], ['toaster', '🍞', 'Toaster', 'big'], ['led', '💡', 'LED bulb', 'small'], ['hairdryer', '💨', 'Hair dryer', 'big'], ['clock', '⏰', 'Alarm clock', 'small']],
     'Pro shortcut: anything that makes heat is a power hog, and things that light up or charge barely sip.'),
+  math('l2-dryer', 'A hair dryer on high uses 1,800 watts.', 'How many amps?',
+    [['18', '18 amps'], ['10', '10 amps'], ['15', '15 amps'], ['150', '150 amps']],
+    '15', '1,800 ÷ 120 = 15 amps: a whole circuit for one hair dryer.'),
+  passFail('l2-curling', ['💨', '➕', '🔥'], 'A 1,800-watt hair dryer and a 1,000-watt curling iron on one 15-amp circuit', 'fail',
+    '2,800 watts ÷ 120 = about 23 amps, way over 15, so the breaker trips.'),
   math('l2-circuit', 'Most bedroom outlets are on a 15-amp circuit, at 120 volts.', 'How many watts can that circuit handle?',
     [['1500', '1,500 watts'], ['1800', '1,800 watts'], ['2400', '2,400 watts'], ['120', '120 watts']],
     '1800', '15 × 120 = 1,800 watts, the most a regular bedroom circuit can handle.'),
-  onTheJob('l2-job', 'A customer wants to run a 1,500-watt space heater and a 1,200-watt microwave on the same 15-amp kitchen circuit.', 'Will it work?',
+  inspect('l2-room', 'Mrs. Lopez’s living room', 'Two things in here could explain the lost power. Tap anything that looks off.', LivingRoom, livingRoomHotspots,
+    'Found them! Mrs. Lopez’s living room is safe again.'),
+  onTheJob('l2-job', 'Mrs. Lopez wants to run a 1,500-watt space heater and a 1,200-watt microwave on the same 15-amp kitchen circuit.', 'Will it work?',
     [['outlets', 'Yes, if they use two different outlets'], ['low', 'Yes, if the heater is on low'], ['no', 'No, together they need 22.5 amps'], ['short', 'Only for a few minutes at a time']],
     'no', '2,700 watts ÷ 120 = 22.5 amps, and separate outlets on one circuit don’t help, so the breaker trips.'),
 ]
@@ -78,10 +107,12 @@ export const lesson3 = [
     'Overloads trip after a while as things heat up; shorts trip instantly, sometimes with a spark.'),
   passFail('l3-bigger', ['🔁', '⚡', '⬆️'], 'The breaker keeps tripping, so the owner puts in a bigger one (20 amps on wire made for 15)', 'fail',
     'The wire sets the breaker size, so a bigger breaker just lets the wire overheat inside the wall.'),
-  tapIt('l3-tripped', 'The kitchen lights just went out. A tripped breaker doesn’t flip all the way: it gets stuck in the middle.', 'Tap the breaker that tripped.', TrippedBreaker,
+  tapIt('l3-tripped', 'The Nguyens’ kitchen lights just went out. A tripped breaker doesn’t flip all the way: it gets stuck in the middle.', 'Tap the breaker that tripped.', TrippedBreaker,
     [['b1', 'Bedroom'], ['b2', 'Bath'], ['b3', 'Living room'], ['b4', 'Kitchen'], ['b5', 'Garage'], ['b6', 'Laundry']],
     'b4', 'Pro tip: push a tripped breaker all the way off first, then back on, or it won’t reset.'),
-  onTheJob('l3-job', 'Every morning at 7, a breaker trips. That’s when the coffee maker and the toaster are both running.', 'What’s going on?',
+  inspect('l3-room', 'The Nguyens’ laundry room', 'The panel is in here. Find 2 problems before you leave.', LaundryRoom, laundryHotspots,
+    'Laundry room fixed. Nice work!'),
+  onTheJob('l3-job', 'Back to the Nguyens: every morning at 7, a breaker trips. That’s when the coffee maker and the toaster are both running.', 'What’s going on?',
     [['short', 'A short in the coffee maker'], ['old', 'The breaker is wearing out'], ['overload', 'Too much on one circuit at once'], ['surge', 'A morning power surge']],
     'overload', 'It only trips when both run, so it’s an overload: move one of them to another circuit.'),
 ]
@@ -106,7 +137,9 @@ export const lesson4 = [
   wire('l4-neutral', 'Power goes out to the light on one wire and comes back on another.', 'Which wire carries the power back: the neutral?',
     ['green', 'white', 'black', 'red'], 'white',
     'White is the neutral: power goes out on black and comes back on white.'),
-  onTheJob('l4-job', 'You’re replacing an outlet. You flipped the breaker off and took the cover off.', 'What do you do first?',
+  inspect('l4-room', 'Mr. Bell’s basement', 'Before the new lights go in, check the wiring overhead. 2 things need fixing.', Basement, basementHotspots,
+    'Ceiling’s safe. Mr. Bell can get his new lights!'),
+  onTheJob('l4-job', 'You’re replacing one of Mr. Bell’s outlets. You flipped the breaker off and took the cover off.', 'What do you do first?',
     [['pull', 'Pull the outlet out to look'], ['label', 'Double-check the panel label'], ['test', 'Test the wires with a tester'], ['work', 'Start working, the breaker is off']],
     'test', 'Test before you touch: panel labels are wrong more often than you’d think.'),
 ]
@@ -131,7 +164,9 @@ export const lesson5 = [
   guess('l5-tester', '', 'You plug in a little tester with three lights. It says “hot/neutral reversed.”', 'What does that mean?',
     [['dead', 'The outlet has no power'], ['ground', 'The ground wire is missing'], ['swapped', 'Black and white are on the wrong screws'], ['gfci', 'It needs a GFCI']],
     'swapped', 'Someone swapped the screws. You know the fix: black to brass, white to silver.'),
-  onTheJob('l5-job', 'A customer says their lamp shocked them while it was switched off.', 'What’s most likely wrong with the outlet?',
+  inspect('l5-room', 'Priya’s daughter’s room', 'While you’re here, Priya asks you to check her daughter’s room. Find 2 problems.', KidsRoom, kidsRoomHotspots,
+    'All fixed. Priya’s daughter is safe!'),
+  onTheJob('l5-job', 'Back to Priya’s lamp: it shocked her while it was switched off.', 'What’s most likely wrong with the outlet?',
     [['bulb', 'The bulb is loose'], ['ground', 'The lamp has no ground wire'], ['gfci', 'The outlet isn’t a GFCI'], ['swapped', 'Hot and neutral are swapped']],
     'swapped', 'With the wires swapped, the lamp’s switch cuts the wrong wire, so the socket stays live even when it’s off.'),
 ]
