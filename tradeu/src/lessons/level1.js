@@ -6,8 +6,15 @@ import LivingRoom, { hotspots as livingRoomHotspots } from '../components/scenes
 import LaundryRoom, { hotspots as laundryHotspots } from '../components/scenes/LaundryRoom'
 import Basement, { hotspots as basementHotspots } from '../components/scenes/Basement'
 import KidsRoom, { hotspots as kidsRoomHotspots } from '../components/scenes/KidsRoom'
+import Hallway, { hotspots as hallwayHotspots } from '../components/scenes/Hallway'
+import Patio, { hotspots as patioHotspots } from '../components/scenes/Patio'
+import Workshop, { hotspots as workshopHotspots } from '../components/scenes/Workshop'
+import KitchenRemodel, { hotspots as kitchenRemodelHotspots } from '../components/scenes/KitchenRemodel'
+import GfciFace from '../components/pictures/GfciFace'
+import HouseOutside from '../components/pictures/HouseOutside'
+import WireSizes from '../components/pictures/WireSizes'
 
-// Level 1, Lessons 1-5, in the all-play format (docs/lesson-outlines.md).
+// Level 1, Lessons 1-10, in the all-play format (docs/lesson-outlines.md).
 // Every step is a game and the explanation does the teaching, in the
 // voice of a friendly electrician: one sentence (two only when the why
 // needs it), plain words, the trick pros use. It reads right whether the
@@ -39,6 +46,11 @@ export const INTROS = {
   3: 'The Nguyens’ breaker trips every single morning. Let’s figure out why.',
   4: 'Mr. Bell wants new lights in his basement. First, you need to know your wires.',
   5: 'Priya’s lamp shocked her while it was switched off! Let’s look inside her outlets.',
+  6: 'The Okafors want to turn their hallway light on from both ends. Switch time!',
+  7: 'The Garcias want outlets on their new patio. Meet the outlet that saves lives: GFCI.',
+  8: 'The Kims just hung a ceiling fan. Today: AFCI, the breaker that stops fires in the walls.',
+  9: 'Mr. Hassan’s washer gives him a little tingle. Let’s find out why.',
+  10: 'The Patels are remodeling their kitchen. Pick the right wire, or it overheats!',
 }
 
 // ---------- Lesson 1: Your first inspection ----------
@@ -169,4 +181,143 @@ export const lesson5 = [
   onTheJob('l5-job', 'Back to Priya’s lamp: it shocked her while it was switched off.', 'What’s most likely wrong with the outlet?',
     [['bulb', 'The bulb is loose'], ['ground', 'The lamp has no ground wire'], ['gfci', 'The outlet isn’t a GFCI'], ['swapped', 'Hot and neutral are swapped']],
     'swapped', 'With the wires swapped, the lamp’s switch cuts the wrong wire, so the socket stays live even when it’s off.'),
+]
+
+// ---------- Lesson 6: Switches ----------
+export const lesson6 = [
+  wire('l6-review', '', 'Which wire carries the power back: the neutral?', ['black', 'green', 'white', 'red'], 'white',
+    'White is the neutral. Today you’ll see why switches leave it alone.'),
+  guess('l6-which', '', 'A switch turns a light off by breaking one of its wires.', 'Which wire should it break?',
+    [['neutral', 'The neutral (white)'], ['hot', 'The hot (black)'], ['ground', 'The ground (green)'], ['both', 'Hot and neutral together']],
+    'hot', 'Switch the hot, so “off” means no power reaches the light at all.'),
+  passFail('l6-neutral', ['💡', '⚪', '✂️'], 'A light switch wired to break the white (neutral) wire', 'fail',
+    'The light goes off, but its socket stays live, so someone changing the bulb could get shocked.'),
+  guess('l6-3way', '', 'The Okafors want to turn their hallway light on and off from both ends of the hall.', 'What kind of switches do they need?',
+    [['two', 'Two regular switches'], ['dimmers', 'Two dimmers'], ['3way', 'Two 3-way switches'], ['double', 'One double switch']],
+    '3way', 'Two 3-way switches, linked by two extra wires called travelers, control one light from two places.'),
+  sortIt('l6-sort', '', 'Just 3-ways, or does it need a 4-way too?',
+    [['3', 'Just 3-ways'], ['4', 'Needs a 4-way']],
+    [['two', '↔️', 'A light switched from 2 places', '3'], ['three', '🔀', 'A light switched from 3 places', '4'], ['stairs', '🪜', 'Stairs: top and bottom', '3'], ['doors', '🚪', 'A big room with 4 doors', '4']],
+    'Two spots: two 3-ways. Three or more: 3-ways on the ends and 4-ways in between.'),
+  // REVIEW: stairway lighting switched at each floor level.
+  passFail('l6-stairs', ['🪜', '💡', '⬇️'], 'Stairs between two floors with a light switch only at the bottom', 'fail',
+    'Stairs need a switch at the top and the bottom, so nobody walks them in the dark.'),
+  guess('l6-dimmer', '', 'A dimmer is a switch with a slider.', 'What does it do?',
+    [['less', 'Sends less power to the light'], ['night', 'Turns the light off at night'], ['color', 'Changes the bulb’s color'], ['surge', 'Protects the light from surges']],
+    'less', 'A dimmer turns the power down, so the light glows softer.'),
+  inspect('l6-room', 'The Okafors’ hallway', 'Check the hallway and stairs before the new switches go in. 2 things need fixing.', Hallway, hallwayHotspots,
+    'Hallway’s safe. The Okafors can switch on from anywhere!'),
+  onTheJob('l6-job', 'Mr. Okafor wants a third switch in the middle of the hallway too.', 'What do you put there?',
+    [['3way', 'Another 3-way switch'], ['4way', 'A 4-way, between the two 3-ways'], ['regular', 'A regular switch'], ['cant', 'It can’t be done']],
+    '4way', 'A 4-way goes in the middle, and you can add as many 4-ways as you need.'),
+]
+
+// ---------- Lesson 7: GFCI ----------
+export const lesson7 = [
+  guess('l7-review', '', 'A light is switched from three places.', 'What goes in the middle?',
+    [['3way', 'A 3-way switch'], ['dimmer', 'A dimmer'], ['regular', 'A regular switch'], ['4way', 'A 4-way switch']],
+    '4way', '3-ways on the ends, a 4-way in the middle.'),
+  guess('l7-how', '', 'A GFCI outlet compares the power going out on the hot wire with the power coming back on the neutral.', 'What does it do if some goes missing?',
+    [['beep', 'Beeps a warning'], ['less', 'Sends less power'], ['off', 'Shuts off the power instantly'], ['nothing', 'Nothing, a little loss is normal']],
+    'off', 'Missing power is leaking somewhere, maybe through a person, so the GFCI cuts it in a split second.'),
+  // REVIEW: GFCI locations (bathrooms, kitchen counters, garages, outdoors; not general bedroom/hallway).
+  sortIt('l7-sort', '', 'Needs GFCI, or not?',
+    [['yes', 'Needs GFCI'], ['no', 'Not needed']],
+    [['bath', '🛁', 'Bathroom', 'yes'], ['bed', '🛏️', 'Bedroom', 'no'], ['garage', '🚗', 'Garage', 'yes'], ['outside', '🌧️', 'Outdoors', 'yes'], ['hall', '🚪', 'Hallway', 'no'], ['counter', '🍳', 'Kitchen counter', 'yes']],
+    'Anywhere near water or wet ground gets GFCI: bathrooms, kitchens, garages and outdoors.'),
+  tapIt('l7-test', 'GFCIs should be tested once a month.', 'Tap the button you press to test it.', GfciFace,
+    [['test', 'Test button'], ['reset', 'Reset button'], ['top', 'Top plug'], ['bottom', 'Bottom plug']],
+    'test', 'Press Test and the power should cut off. Then press Reset to turn it back on.'),
+  passFail('l7-outdoor', ['🌧️', '🔌', '🏡'], 'A new outdoor outlet on the patio with no GFCI', 'fail',
+    'Outdoor outlets need GFCI: rain, wet grass and bare feet are the perfect shock path.'),
+  guess('l7-dead', '', 'A bathroom outlet is dead, but its breaker looks fine.', 'What do you check first?',
+    [['gfci', 'For a tripped GFCI, maybe in another room'], ['outlet', 'Whether the outlet is broken'], ['breaker', 'Whether the breaker is bad'], ['meter', 'The electric meter']],
+    'gfci', 'One GFCI can protect other outlets down the line, even in another room. Find it and press Reset.'),
+  inspect('l7-room', 'The Garcias’ patio', 'It’s raining, which makes this a great time to check the patio outlets. Find 2 problems.', Patio, patioHotspots,
+    'Patio’s safe, rain or shine!'),
+  onTheJob('l7-job', 'Mrs. Garcia says her patio GFCI trips every time it rains.', 'What’s the right fix?',
+    [['remove', 'Swap it for a regular outlet'], ['bigger', 'Put in a bigger breaker'], ['seal', 'Find where water gets in and seal it'], ['ignore', 'Tell her to just keep resetting it']],
+    'seal', 'The GFCI is doing its job. Fix the leak with a weatherproof cover, and never remove the GFCI.'),
+]
+
+// ---------- Lesson 8: AFCI ----------
+export const lesson8 = [
+  passFail('l8-review', ['🚗', '🔌', '💧'], 'A garage outlet with no GFCI', 'fail',
+    'Garages get GFCI too: concrete floors, wet cars and power tools.'),
+  guess('l8-nail', '', 'A picture nail went right through a wire behind the Kims’ headboard.', 'What’s the danger?',
+    [['shock', 'A shock when you touch the wall'], ['sparks', 'Sparks inside the wall that start a fire'], ['bill', 'A higher electric bill'], ['flicker', 'Flickering lights']],
+    'sparks', 'A damaged wire can arc: tiny sparks jumping a gap, hot enough to start a fire inside the wall.'),
+  guess('l8-what', '', 'AFCI stands for arc-fault circuit interrupter.', 'What does it do?',
+    [['water', 'Stops shocks near water'], ['flicker', 'Stops lights from flickering'], ['lightning', 'Protects against lightning'], ['sparks', 'Shuts off power when it senses sparking']],
+    'sparks', 'An AFCI listens for the crackle of an arc and shuts off before a fire can start.'),
+  // REVIEW: AFCI for bedroom and living-area circuits in new work.
+  sortIt('l8-sort', '', 'GFCI or AFCI?',
+    [['g', 'GFCI'], ['a', 'AFCI']],
+    [['shock', '⚡', 'Stops shocks', 'g'], ['fire', '🔥', 'Stops fires', 'a'], ['bath', '🛁', 'Bathroom outlets', 'g'], ['bed', '🛏️', 'Bedroom outlets', 'a'], ['out', '🌧️', 'Outdoor outlets', 'g'], ['living', '🛋️', 'Living room outlets', 'a']],
+    'GFCI stops shocks where there’s water. AFCI stops fires where people live and sleep.'),
+  passFail('l8-new', ['🛏️', '🆕', '⚡'], 'A brand-new bedroom circuit with no AFCI protection', 'fail',
+    'New bedroom circuits need AFCI, because that’s where cords get pinched behind beds and furniture.'),
+  passFail('l8-pinched', ['🛏️', '〰️', '💥'], 'A lamp cord pinched under a bed leg', 'fail',
+    'Pinched cords are a top cause of arcs. AFCI would catch it, but moving the bed is easier.'),
+  { ...electricalBasicsLesson.questions.find((q) => q.id === 'bedroom'), id: 'l8-room', jobLabel: 'The Kims’ bedroom', narrative: 'The Kims just hung their new ceiling fan. Check the room before you leave. 2 problems.', completeMessage: 'Fan’s good to go, and the Kims can sleep easy.' },
+  onTheJob('l8-job', 'The Kims’ bedroom AFCI trips every time they vacuum.', 'What do you check first?',
+    [['vacuum', 'The vacuum’s cord and plug'], ['breaker', 'Swap in a regular breaker'], ['bigger', 'Put in a bigger breaker'], ['gfci', 'Add a GFCI outlet']],
+    'vacuum', 'Worn vacuum cords and motors can arc. The AFCI is warning them, so check the vacuum first.'),
+]
+
+// ---------- Lesson 9: Grounding ----------
+export const lesson9 = [
+  guess('l9-review', '', 'Quick one from last lesson.', 'What does an AFCI protect against?',
+    [['shock', 'Shocks near water'], ['fire', 'Fires from sparking wires'], ['surge', 'Power surges'], ['overload', 'Too many things plugged in']],
+    'fire', 'AFCI stops fires from arcing wires. Today: the wire that stops shocks from metal cases.'),
+  guess('l9-path', '', 'A loose hot wire inside Mr. Hassan’s washer touches its metal case. The washer has a ground wire.', 'What happens?',
+    [['runs', 'The washer keeps running normally'], ['warm', 'The case just gets a little warm'], ['trips', 'Power rushes down the ground and the breaker trips'], ['rain', 'Nothing unless the floor is wet']],
+    'trips', 'The ground is the emergency exit: power rushes down it, the breaker trips, and the case is safe to touch.'),
+  passFail('l9-prong', ['🔌', '✂️', '⚠️'], 'A three-prong plug with the round ground prong snapped off', 'fail',
+    'That round prong is the ground. Without it, a faulty appliance’s case can stay live while you hold it.'),
+  // REVIEW: ground rod length (8 ft).
+  tapIt('l9-rod', 'Outside, a copper wire runs from the meter down into the dirt.', 'Tap the ground rod.', HouseOutside,
+    [['meter', 'Electric meter'], ['rod', 'Ground rod'], ['hose', 'Hose spigot'], ['ac', 'AC unit']],
+    'rod', 'The ground rod is driven about 8 feet into the earth and connects the whole system to the ground.'),
+  guess('l9-cheater', '', 'An old house has two-prong outlets. The owner uses a little adapter to plug in a three-prong appliance.', 'Is the appliance grounded now?',
+    [['yes', 'Yes, the adapter adds a ground'], ['tight', 'Yes, if the plug fits tight'], ['small', 'Only small appliances are'], ['no', 'No, there’s no ground wire to connect to']],
+    'no', 'With no ground wire in the wall, the adapter’s ground goes nowhere. It just makes the plug fit.'),
+  // REVIEW: neutral-ground bonding only at the service; separate in subpanels.
+  passFail('l9-bond', ['🏠', '🔗', '📦'], 'A subpanel in the garage with neutral and ground wires on the same bar', 'fail',
+    'Neutral and ground join only once, at the main panel. In a subpanel they stay apart, or ground wires carry power they shouldn’t.'),
+  inspect('l9-room', 'Mr. Hassan’s workshop', 'Before you check the washer, look over Mr. Hassan’s workshop. 2 grounding problems.', Workshop, workshopHotspots,
+    'Workshop’s grounded and safe!'),
+  onTheJob('l9-job', 'Mr. Hassan says his washer gives him a little tingle when he touches it.', 'What do you check first?',
+    [['water', 'The water pressure'], ['ground', 'The washer’s ground connection'], ['spin', 'The spin speed'], ['switch', 'The light switch']],
+    'ground', 'A tingle means power is on the case and the ground isn’t taking it away. Shut it off and check the ground.'),
+]
+
+// ---------- Lesson 10: Wire size ----------
+export const lesson10 = [
+  guess('l10-review', '', 'Quick one from last lesson.', 'What does the ground wire do?',
+    [['power', 'Carries extra power'], ['exit', 'Gives power a safe path so the breaker trips'], ['quiet', 'Keeps motors quiet'], ['save', 'Saves energy']],
+    'exit', 'The ground is the emergency exit. Today: why the size of every wire matters.'),
+  tapIt('l10-thick', 'Thicker wire can carry more current without heating up.', 'Tap the wire that can carry the most current.', WireSizes,
+    [['14', '14-gauge wire'], ['12', '12-gauge wire'], ['10', '10-gauge wire']],
+    '10', 'The thickest one wins, like a wider pipe carrying more water.'),
+  guess('l10-backwards', '', 'Look at the tags in the last picture again.', 'Which gauge number is the thickest wire?',
+    [['14', '14'], ['12', '12'], ['10', '10'], ['same', 'They’re all the same']],
+    '10', 'Backwards but true: the smaller the gauge number, the thicker the wire.'),
+  sortIt('l10-sort', '', 'Which wire does each circuit need?',
+    [['14', '14-gauge'], ['12', '12-gauge']],
+    [['bed', '🛏️', '15-amp bedroom circuit', '14'], ['kitchen', '🍳', '20-amp kitchen counter', '12'], ['lights', '💡', '15-amp lighting circuit', '14'], ['bath', '🛁', '20-amp bathroom circuit', '12']],
+    '15 amps: 14-gauge. 20 amps: 12-gauge. Electricians know these by heart.'),
+  passFail('l10-mismatch', ['🧵', '➕', '⚡'], '14-gauge wire on a 20-amp breaker', 'fail',
+    '14-gauge is only good for 15 amps. On a 20-amp breaker, it can overheat before the breaker ever trips.'),
+  guess('l10-dryer', '', 'Electric dryers usually get a 30-amp circuit.', 'What size copper wire does that take?',
+    [['14', '14-gauge'], ['12', '12-gauge'], ['10', '10-gauge'], ['16', '16-gauge']],
+    '10', '30 amps takes 10-gauge. So: 14 for 15 amps, 12 for 20, and 10 for 30.'),
+  guess('l10-label', '', 'The cable jacket says “12/2 WITH GROUND.”', 'What’s inside?',
+    [['twelve', 'Twelve wires'], ['twogrounds', 'Two ground wires'], ['three', 'Two 12-gauge wires plus a ground'], ['feet', 'A 12-amp wire, 2 feet long']],
+    'three', '12 is the size and 2 is how many insulated wires (black and white), plus a bare ground.'),
+  inspect('l10-room', 'The Patels’ kitchen', 'The walls are open. Check the new wiring before the drywall goes up. 2 problems.', KitchenRemodel, kitchenRemodelHotspots,
+    'Wiring passes! The drywall can go up.'),
+  onTheJob('l10-job', 'Mr. Patel wants to save money by using leftover 14-gauge wire for the new 20-amp counter circuit.', 'What do you tell him?',
+    [['short', 'Fine, if the run is short'], ['outlet', 'Fine, with 15-amp outlets'], ['no', 'No, 20 amps needs 12-gauge'], ['copper', 'Fine, copper is copper']],
+    'no', 'The breaker decides the wire size. 20 amps means 12-gauge, no matter how short the run.'),
 ]

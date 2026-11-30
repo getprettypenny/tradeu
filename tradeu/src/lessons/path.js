@@ -1,9 +1,7 @@
-import { electricalBasicsLesson } from './electricalBasics'
 import { oldHouseLesson } from './oldHouse'
-import { gfciAfciLesson } from './gfciAfci'
 import titles from './path-titles.json'
 import { LATER_DAYS } from './pathDays'
-import { lesson1, lesson2, lesson3, lesson4, lesson5, INTROS } from './level1'
+import { lesson1, lesson2, lesson3, lesson4, lesson5, lesson6, lesson7, lesson8, lesson9, lesson10, INTROS } from './level1'
 
 // "Learn Electricity in 30 Lessons": play as many as you like, in
 // order. Finishing a lesson unlocks the next one (like Duolingo); the
@@ -16,7 +14,7 @@ export const PATH_LENGTH = titles.length
 const room = (lesson, id) => lesson.questions.find((q) => q.id === id)
 
 // One entry per day, in order. `questions` is what Lesson plays.
-// Lessons 1-5 are in the all-play format (level1.js). 6-30 are the
+// Lessons 1-10 are in the all-play format (level1.js). 11-30 are the
 // older drafts until they're rewritten to docs/lesson-outlines.md.
 const DAYS = [
   lesson1,
@@ -24,11 +22,11 @@ const DAYS = [
   lesson3,
   lesson4,
   lesson5,
-  [room(electricalBasicsLesson, 'garage')],
-  gfciAfciLesson.questions,
-  [room(electricalBasicsLesson, 'bedroom')],
-  [room(oldHouseLesson, 'old-living')],
-  [room(oldHouseLesson, 'old-bathroom')],
+  lesson6,
+  lesson7,
+  lesson8,
+  lesson9,
+  lesson10,
   [room(oldHouseLesson, 'old-basement')],
   ...LATER_DAYS,
 ]
