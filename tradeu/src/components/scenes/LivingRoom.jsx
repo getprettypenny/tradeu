@@ -9,7 +9,7 @@ export const hotspots = [
     id: 'lr-heater-strip',
     label: 'Space heater on a power strip',
     isViolation: true,
-    explanation: 'Space heaters pull up to 15 amps, so they plug straight into the wall, never into a power strip.',
+    explanation: 'A space heater pulls about 12.5 amps, nearly a whole circuit, so it plugs straight into the wall, never into a power strip.',
     cx: 118,
     cy: 418,
   },

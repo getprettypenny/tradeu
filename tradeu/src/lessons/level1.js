@@ -98,9 +98,9 @@ export const lesson2 = [
     '1800', '15 × 120 = 1,800 watts, the most a regular bedroom circuit can handle.'),
   inspect('l2-room', 'Mrs. Lopez’s living room', 'Two things in here could explain the lost power. Tap anything that looks off.', LivingRoom, livingRoomHotspots,
     'Found them! Mrs. Lopez’s living room is safe again.'),
-  onTheJob('l2-job', 'Mrs. Lopez wants to run a 1,500-watt space heater and a 1,200-watt microwave on the same 15-amp kitchen circuit.', 'Will it work?',
+  onTheJob('l2-job', 'Mrs. Lopez wants to run a 1,500-watt space heater and a 1,200-watt microwave on the same 20-amp kitchen circuit.', 'Will it work?',
     [['outlets', 'Yes, if they use two different outlets'], ['low', 'Yes, if the heater is on low'], ['no', 'No, together they need 22.5 amps'], ['short', 'Only for a few minutes at a time']],
-    'no', '2,700 watts ÷ 120 = 22.5 amps, and separate outlets on one circuit don’t help, so the breaker trips.'),
+    'no', '2,700 watts ÷ 120 = 22.5 amps, more than 20, and separate outlets on one circuit don’t help, so the breaker trips.'),
 ]
 
 // ---------- Lesson 3: Circuits and breakers ----------
@@ -281,7 +281,7 @@ export const lesson9 = [
     'rod', 'The ground rod is driven about 8 feet into the earth and connects the whole system to the ground.'),
   guess('l9-cheater', '', 'An old house has two-prong outlets. The owner uses a little adapter to plug in a three-prong appliance.', 'Is the appliance grounded now?',
     [['yes', 'Yes, the adapter adds a ground'], ['tight', 'Yes, if the plug fits tight'], ['small', 'Only small appliances are'], ['no', 'No, there’s no ground wire to connect to']],
-    'no', 'With no ground wire in the wall, the adapter’s ground goes nowhere. It just makes the plug fit.'),
+    'no', 'The adapter’s little tab only grounds if the outlet box itself is grounded, and in most old two-prong houses it isn’t. It just makes the plug fit.'),
   // REVIEW: neutral-ground bonding only at the service; separate in subpanels.
   passFail('l9-bond', ['🏠', '🔗', '📦'], 'A subpanel in the garage with neutral and ground wires on the same bar', 'fail',
     'Neutral and ground join only once, at the main panel. In a subpanel they stay apart, or ground wires carry power they shouldn’t.'),
@@ -319,5 +319,5 @@ export const lesson10 = [
     'Wiring passes! The drywall can go up.'),
   onTheJob('l10-job', 'Mr. Patel wants to save money by using leftover 14-gauge wire for the new 20-amp counter circuit.', 'What do you tell him?',
     [['short', 'Fine, if the run is short'], ['outlet', 'Fine, with 15-amp outlets'], ['no', 'No, 20 amps needs 12-gauge'], ['copper', 'Fine, copper is copper']],
-    'no', 'The breaker decides the wire size. 20 amps means 12-gauge, no matter how short the run.'),
+    'no', 'A 20-amp circuit needs 12-gauge wire, no matter how short the run.'),
 ]
