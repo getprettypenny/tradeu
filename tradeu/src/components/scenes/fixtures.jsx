@@ -67,10 +67,11 @@ export function OpenJunctionBoxIcon({ cx, cy }) {
   )
 }
 
-// A wall outlet feeding a crowded, daisy-chained power strip. cx/cy is
-// the center of the outlet at the top of the stack.
+// A wall outlet feeding a power strip with a second strip plugged into
+// it (daisy-chained). cx/cy is
+// the center of the whole stack.
 export function OverloadedOutletIcon({ cx, cy }) {
-  const top = cy - 17
+  const top = cy - 24
   const left = cx - 22
 
   return (
@@ -87,13 +88,17 @@ export function OverloadedOutletIcon({ cx, cy }) {
       <circle cx={left + 25} cy={top + 25.5} r="1.4" fill="var(--red)" />
       <circle cx={left + 34} cy={top + 25.5} r="1.4" fill="var(--red)" />
 
-      {/* a second cord looping back into the same strip, implying daisy-chaining */}
+      {/* the second strip, its cord plugged into the first one's last socket */}
       <path
-        d={`M ${left + 34} ${top + 31} Q ${left + 44} ${top + 40} ${left + 4} ${top + 31}`}
+        d={`M ${left + 34} ${top + 25.5} C ${left + 58} ${top + 25.5} ${left + 58} ${top + 42.5} ${left + 44} ${top + 42.5}`}
         fill="none"
-        stroke="var(--ink-3)"
-        strokeWidth="1.5"
+        stroke="var(--ink-2)"
+        strokeWidth="2"
       />
+      <rect x={left} y={top + 37} width="44" height="11" rx="2.5" fill="#FFFFFF" stroke="var(--red)" strokeWidth="1.5" />
+      {[7, 16, 25, 34].map((dx) => (
+        <circle key={dx} cx={left + dx} cy={top + 42.5} r="1.4" fill="var(--red)" />
+      ))}
     </g>
   )
 }

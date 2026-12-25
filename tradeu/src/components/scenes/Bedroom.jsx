@@ -13,9 +13,9 @@ export const hotspots = [
   },
   {
     id: 'bedroom-overloaded-outlet',
-    label: 'Daisy-chained power strip by the desk',
+    label: 'Power strip plugged into another power strip',
     isViolation: true,
-    explanation: 'Too much plugged into one outlet is a fire risk.',
+    explanation: 'Plug each strip straight into the wall, never into another strip. Chained together, they can overheat and start a fire.',
     cx: 345,
     cy: 290,
   },

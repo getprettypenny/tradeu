@@ -13,9 +13,9 @@ export const hotspots = [
   },
   {
     id: 'kitchen-overloaded-outlet',
-    label: 'Daisy-chained power strip',
+    label: 'Power strip plugged into another power strip',
     isViolation: true,
-    explanation: 'Stacked power strips can overload the circuit.',
+    explanation: 'Everything on both strips pulls power through one outlet, so it can overheat. Electricians call this daisy-chaining.',
     cx: 258,
     cy: 300,
   },

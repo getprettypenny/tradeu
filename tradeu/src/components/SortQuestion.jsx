@@ -5,13 +5,31 @@ import { playFound } from '../lib/sound'
 // each belongs in. Each tap shows right or wrong straight away; once the
 // last card is sorted, Lesson gets the answer ('all' when every card was
 // right, so it scores like any other question) and the explanation shows.
+// Cards are dealt in a random order, never a strict back-and-forth
+// between the two groups: players spotted that and stopped reading.
 // Question shape (see lessons/games.js `sortIt`):
 //   { type: 'quiz', interaction: 'sort', groups: [{ id, label }] x2,
 //     items: [{ id, label, emoji, group }], correctOptionId: 'all', explanation }
+const alternates = (items) => items.every((item, i) => i === 0 || item.group !== items[i - 1].group)
+
+function deal(items) {
+  const cards = [...items]
+  // Capped so a set that can only alternate (say, two cards) still deals.
+  for (let tries = 0; tries < 20; tries++) {
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[cards[i], cards[j]] = [cards[j], cards[i]]
+    }
+    if (!alternates(cards)) break
+  }
+  return cards
+}
+
 export default function SortQuestion({ question, selectedOptionId, onSelect }) {
+  const [items] = useState(() => deal(question.items)) // one deal per showing
   const [placed, setPlaced] = useState([]) // [{ item, group, right }]
   const done = selectedOptionId !== null
-  const current = question.items[placed.length]
+  const current = items[placed.length]
   const rightCount = placed.filter((p) => p.right).length
 
   function place(groupId) {

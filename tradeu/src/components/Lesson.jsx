@@ -38,7 +38,7 @@ const COMBO_LINES = {
   15: '15 in a row! Are you sure you’re not already an electrician?',
   20: '20 in a row! Unstoppable. 🏆',
 }
-const FIRST_MISS_LINE = 'No worries! Mistakes are how this sticks. Read why, then keep going.'
+const FIRST_MISS_LINE = 'No worries, everybody misses some! Check the answer, then keep going.'
 const HALFWAY_LINE = 'Halfway there! Keep going. 💪'
 const LAST_LINE = 'Last one! Finish strong.'
 
